@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta name="_csrf" th:content="${_csrf.token}">
@@ -76,8 +76,8 @@
                 Contacto
             </a>
 
-            <a href="/login" class="boton-login" sec:authorize="isAnonymous()" data-i18n="menuLogin">Iniciar sesión</a>
-            <a href="/panel" class="boton-login" sec:authorize="isAuthenticated()" data-i18n="menuPanel">Mi panel</a>
+            <a href="/login" class="boton-login" th:unless="${sesionActiva}" data-i18n="menuLogin">Iniciar sesión</a>
+            <a href="/panel" class="boton-login" th:if="${sesionActiva}" data-i18n="menuPanel">Mi panel</a>
 
             <div class="selector-idioma">
                 <select id="selectorIdioma">

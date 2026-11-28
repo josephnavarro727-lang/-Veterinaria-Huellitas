@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Propietarios | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/pacientes.css}">
+</head>
+<body class="pagina-panel">
+<header th:replace="~{pacientes/fragmentos :: cabecera}"></header>
+<main class="panel-contenedor pacientes">
+    <nav th:replace="~{pacientes/fragmentos :: menu('propietarios')}"></nav>
+    <h1>Propietarios</h1>
+    <div th:replace="~{pacientes/fragmentos :: avisos}"></div>
+    <div class="pacientes-distribucion">
+        <section class="pacientes-tarjeta" aria-labelledby="titulo-formulario">
+            <h2 id="titulo-formulario" th:text="${editarId == null ? 'Registrar propietario' : 'Editar propietario'}"></h2>
+            <form class="pacientes-formulario"
+                  th:action="${editarId == null} ? @{/propietarios/guardar} : @{/propietarios/{id}/actualizar(id=${editarId})}"
+                  th:object="${formulario}" method="post">
+                <div>
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" th:field="*{nombre}" maxlength="100" required>
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+                </div>
+                <div>
+                    <label for="cedula">Cédula</label>
+                    <input type="text" th:field="*{cedula}" maxlength="30" required>
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('cedula')}" th:errors="*{cedula}"></p>
+                </div>
+                <div>
+                    <label for="telefono">Teléfono <span>(opcional)</span></label>
+                    <input type="tel" th:field="*{telefono}" maxlength="20">
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></p>
+                </div>
+                <div>
+                    <label for="correo">Correo electrónico <span>(opcional)</span></label>
+                    <input type="email" th:field="*{correo}" maxlength="100">
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></p>
+                </div>
+                <div class="pacientes-acciones">
+                    <button type="submit" class="pacientes-boton"
+                            th:text="${editarId == null ? 'Registrar' : 'Guardar cambios'}"></button>
+                    <a th:if="${editarId != null}" th:href="@{/propietarios}">Cancelar edición</a>
+                </div>
+            </form>
+        </section>
+        <section class="pacientes-tarjeta" aria-labelledby="titulo-listado">
+            <h2 id="titulo-listado">Propietarios registrados</h2>
+            <form class="pacientes-busqueda" method="get" th:action="@{/propietarios}">
+                <label for="buscar">Buscar por nombre o cédula</label>
+                <div class="pacientes-acciones">
+                    <input id="buscar" type="search" name="q" th:value="${q}" maxlength="100">
+                    <button class="pacientes-boton" type="submit">Buscar</button>
+                    <a th:if="${!q.isEmpty()}" th:href="@{/propietarios}">Limpiar</a>
+                </div>
+            </form>
+            <p th:if="${#lists.isEmpty(propietarios)}"
+               th:text="${q.isEmpty() ? 'Todavía no hay propietarios registrados.' : 'No se encontraron propietarios.'}"></p>
+            <div class="pacientes-tabla" th:unless="${#lists.isEmpty(propietarios)}">
+                <table>
+                    <thead>
+                    <tr><th scope="col">Nombre</th><th scope="col">Cédula</th><th scope="col">Contacto</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="propietario : ${propietarios}">
+                        <th scope="row" th:text="${propietario.nombre}"></th>
+                        <td th:text="${propietario.cedula}"></td>
+                        <td>
+                            <div th:text="${propietario.telefono}"></div>
+                            <div th:text="${propietario.correo}"></div>
+                            <span th:if="${#strings.isEmpty(propietario.telefono) and #strings.isEmpty(propietario.correo)}">—</span>
+                        </td>
+                        <td>
+                            <div class="pacientes-acciones">
+                                <a th:href="@{/propietarios/{id}/editar(id=${propietario.idPropietario})}"
+                                   th:aria-label="|Editar a ${propietario.nombre}|">Editar</a>
+                                <a th:href="@{/mascotas(propietarioId=${propietario.idPropietario})}"
+                                   th:aria-label="|Ver mascotas de ${propietario.nombre}|">Mascotas</a>
+                                <form method="post" th:action="@{/propietarios/{id}/eliminar(id=${propietario.idPropietario})}">
+                                    <button type="submit" class="pacientes-eliminar"
+                                            th:aria-label="|Eliminar a ${propietario.nombre}|">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

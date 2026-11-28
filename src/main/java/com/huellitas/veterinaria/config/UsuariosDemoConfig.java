@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 
-/** Solo se ejecuta al elegir explícitamente el perfil demo y proporcionar tres contraseñas locales. */
+/** Inicializa las cuentas locales del perfil de demostración o de la base efímera de ensayo. */
 @Component
-@Profile("demo")
+@Profile({"demo", "ensayo"})
 public class UsuariosDemoConfig implements CommandLineRunner {
     private final UsuarioRepository usuarios;
     private final RolRepository roles;

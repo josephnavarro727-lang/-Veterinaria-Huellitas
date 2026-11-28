@@ -24,6 +24,10 @@ public class Servicio {
     @Column(name = "activo")
     private Boolean activo;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "categoria_id", foreignKey = @ForeignKey(name = "FK_servicios_categorias"))
+    private Categoria categoria;
+
     public Integer getIdServicio() {
         return idServicio;
     }
@@ -62,5 +66,13 @@ public class Servicio {
 
     public void setActivo(Boolean activo) {
         this.activo = activo;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
     }
 }

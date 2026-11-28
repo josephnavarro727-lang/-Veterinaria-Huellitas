@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reprogramar cita | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/agenda.css}">
+</head>
+<body class="pagina-panel">
+<header th:replace="~{agenda/lista :: cabecera}"></header>
+<main class="panel-contenedor agenda">
+    <nav class="panel-ruta" aria-label="Ubicación">
+        <a th:href="@{/panel}">Mi panel</a><span aria-hidden="true">›</span>
+        <a th:href="@{/agenda}">Agenda de citas</a>
+    </nav>
+    <div class="agenda-encabezado">
+        <div>
+            <h1>Reprogramar cita</h1>
+            <p th:text="|${cita.mascota.nombre} · ${cita.servicio.nombre}|"></p>
+        </div>
+    </div>
+
+    <p class="agenda-mensaje agenda-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="agenda-mensaje agenda-error" role="alert" th:if="${#lists.isEmpty(veterinarios)}">Se requiere un veterinario activo para reprogramar una cita.</p>
+    <form class="agenda-tarjeta agenda-formulario" th:action="@{/agenda/{id}/reprogramar(id=${cita.idCita})}" th:object="${reprogramacion}" method="post">
+        <div class="agenda-campo agenda-campo-ancho">
+            <label for="idVeterinario">Veterinario</label>
+            <select id="idVeterinario" th:field="*{idVeterinario}" required>
+                <option value="">Selecciona un veterinario</option>
+                <option th:each="v : ${veterinarios}" th:value="${v.idUsuario}" th:text="${v.nombreCompleto}"></option>
+            </select>
+        </div>
+        <div class="agenda-campo">
+            <label for="fecha">Fecha</label>
+            <input type="date" id="fecha" th:field="*{fecha}" required>
+        </div>
+        <div class="agenda-campo">
+            <label for="hora">Hora</label>
+            <input type="time" id="hora" th:field="*{hora}" step="1" required>
+        </div>
+        <div class="agenda-campo">
+            <label for="duracionMinutos">Duración en minutos</label>
+            <input type="number" id="duracionMinutos" th:field="*{duracionMinutos}" min="1" max="1440" required>
+        </div>
+        <div class="agenda-pie agenda-campo-ancho">
+            <button class="panel-boton" type="submit" th:disabled="${#lists.isEmpty(veterinarios) or cita.estado != 'Pendiente'}">Guardar horario</button>
+            <a class="panel-enlace-header" th:href="@{/agenda}">Volver a la agenda</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

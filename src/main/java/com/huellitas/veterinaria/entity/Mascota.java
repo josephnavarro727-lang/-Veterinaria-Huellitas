@@ -12,23 +12,27 @@ public class Mascota {
     @Column(name = "id_mascota")
     private Integer idMascota;
 
-    @Column(name = "nombre", nullable = false)
+    @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "tipo", nullable = false)
+    @Column(name = "tipo", nullable = false, length = 50)
     private String tipo;
 
-    @Column(name = "raza")
+    @Column(name = "raza", length = 100)
     private String raza;
 
     @Column(name = "edad")
     private Integer edad;
 
-    @Column(name = "observaciones")
+    @Column(name = "observaciones", length = 5000)
     private String observaciones;
 
     @Column(name = "id_propietario", nullable = false)
     private Integer idPropietario;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_propietario", insertable = false, updatable = false)
+    private Propietario propietario;
 
     @Column(name = "fecha_registro", insertable = false, updatable = false)
     private LocalDateTime fechaRegistro;
@@ -87,6 +91,10 @@ public class Mascota {
 
     public void setIdPropietario(Integer idPropietario) {
         this.idPropietario = idPropietario;
+    }
+
+    public Propietario getPropietario() {
+        return propietario;
     }
 
     public LocalDateTime getFechaRegistro() {

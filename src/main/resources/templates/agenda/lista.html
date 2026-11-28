@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${gestionar ? 'Agenda de citas | Veterinaria Huellitas' : 'Mis citas | Veterinaria Huellitas'}">Agenda de citas | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/agenda.css}">
+</head>
+<body class="pagina-panel">
+<header class="panel-cabecera" th:fragment="cabecera">
+    <a class="panel-marca" th:href="@{/panel}">
+        <span class="panel-marca-logo"><img th:src="@{/Huellitas.png}" alt=""></span>
+        <span><strong>Veterinaria Huellitas</strong><small>Sistema de gestión veterinaria</small></span>
+    </a>
+    <div class="panel-cabecera-acciones">
+        <a class="panel-enlace-header" th:href="@{/panel}">Mi panel</a>
+        <form class="panel-logout" th:action="@{/logout}" method="post">
+            <button class="panel-boton" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+<main class="panel-contenedor agenda">
+    <div class="agenda-encabezado">
+        <div>
+            <h1 th:text="${gestionar ? 'Agenda de citas' : 'Mis citas'}">Agenda de citas</h1>
+            <p th:text="${gestionar ? 'Consulta los horarios y administra las citas pendientes.' : 'Consulta tus citas asignadas y actualiza su estado al atenderlas.'}"></p>
+        </div>
+        <a class="panel-boton" th:if="${gestionar}" th:href="@{/citas}">Agendar cita</a>
+    </div>
+
+    <p class="agenda-mensaje" role="status" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <p class="agenda-mensaje agenda-error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+    <form class="agenda-tarjeta agenda-filtros" method="get" th:action="${rutaListado ?: '/agenda'}">
+        <div class="agenda-campo">
+            <label for="filtro-q">Buscar</label>
+            <input id="filtro-q" type="search" name="q" th:value="${q}" maxlength="100"
+                   placeholder="Mascota, servicio, motivo o veterinario">
+        </div>
+        <div class="agenda-campo">
+            <label for="filtro-estado">Estado</label>
+            <select id="filtro-estado" name="estado">
+                <option value="" th:selected="${estadoFiltro == null or estadoFiltro.isEmpty()}">Todos</option>
+                <option value="Pendiente" th:selected="${estadoFiltro == 'Pendiente'}">Pendiente</option>
+                <option value="Atendida" th:selected="${estadoFiltro == 'Atendida'}">Atendida</option>
+                <option value="Cancelada" th:selected="${estadoFiltro == 'Cancelada'}">Cancelada</option>
+            </select>
+        </div>
+        <div class="agenda-campo">
+            <label for="filtro-fecha">Fecha</label>
+            <input id="filtro-fecha" type="date" name="fecha" th:value="${fechaFiltro}">
+        </div>
+        <div class="agenda-pie">
+            <button class="panel-boton" type="submit">Filtrar</button>
+            <a class="panel-enlace-header"
+               th:if="${(q != null and !q.isEmpty()) or (estadoFiltro != null and !estadoFiltro.isEmpty()) or fechaFiltro != null}"
+               th:href="${rutaListado ?: '/agenda'}">Limpiar</a>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(citas)}" class="agenda-tarjeta agenda-vacia">
+        <p th:text="${gestionar ? 'Todavía no hay citas registradas.' : 'Todavía no tienes citas asignadas.'}"></p>
+    </div>
+    <div class="agenda-tarjeta agenda-tabla" th:unless="${#lists.isEmpty(citas)}">
+        <table role="table" aria-label="Listado de citas">
+            <thead role="rowgroup">
+            <tr role="row">
+                <th role="columnheader" scope="col">Fecha y hora</th>
+                <th role="columnheader" scope="col">Mascota y servicio</th>
+                <th role="columnheader" scope="col" th:if="${gestionar}">Veterinario</th>
+                <th role="columnheader" scope="col">Motivo</th>
+                <th role="columnheader" scope="col">Estado</th>
+                <th role="columnheader" scope="col">Acciones</th>
+            </tr>
+            </thead>
+            <tbody role="rowgroup">
+            <tr role="row" th:each="cita : ${citas}">
+                <td role="cell" data-campo="Fecha y hora">
+                    <strong th:text="${#temporals.format(cita.fecha, 'dd/MM/yyyy')}"></strong>
+                    <small th:text="|${#temporals.format(cita.hora, 'HH:mm')} · ${cita.duracionMinutos} min|"></small>
+                </td>
+                <td role="cell" data-campo="Mascota y servicio">
+                    <strong th:text="${cita.mascota.nombre}"></strong>
+                    <small th:text="${cita.servicio.nombre}"></small>
+                </td>
+                <td role="cell" data-campo="Veterinario" th:if="${gestionar}"
+                    th:text="${cita.veterinario != null ? cita.veterinario.nombreCompleto : 'Sin asignar'}"></td>
+                <td role="cell" data-campo="Motivo">
+                    <span th:text="${#strings.isEmpty(cita.motivoConsulta) ? 'Sin motivo registrado' : cita.motivoConsulta}"></span>
+                    <small th:unless="${#strings.isEmpty(cita.observaciones)}" th:text="${cita.observaciones}"></small>
+                </td>
+                <td role="cell" data-campo="Estado">
+                    <span class="agenda-estado" th:attr="data-estado=${cita.estado}"
+                          th:text="${#strings.isEmpty(cita.estado) ? 'Sin estado' : cita.estado}"></span>
+                </td>
+                <td role="cell" data-campo="Acciones">
+                    <div class="agenda-acciones" th:if="${cita.estado == 'Pendiente'}">
+                        <a class="agenda-enlace" th:if="${gestionar}" th:href="@{/agenda/{id}/reprogramar(id=${cita.idCita})}">Reprogramar</a>
+                        <form th:if="${esAdmin}" th:action="@{/agenda/{id}/atender(id=${cita.idCita})}" method="post">
+                            <button type="submit" class="agenda-enlace">Marcar atendida</button>
+                        </form>
+                        <form th:if="${gestionar}" th:action="@{/agenda/{id}/cancelar(id=${cita.idCita})}" method="post">
+                            <button type="submit" class="agenda-enlace agenda-enlace-peligro">Cancelar cita</button>
+                        </form>
+                        <form th:unless="${gestionar}" th:action="@{/veterinario/citas/{id}/atender(id=${cita.idCita})}" method="post">
+                            <button type="submit" class="agenda-enlace">Marcar atendida</button>
+                        </form>
+                    </div>
+                    <span th:unless="${cita.estado == 'Pendiente'}" aria-label="Sin acciones disponibles">—</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

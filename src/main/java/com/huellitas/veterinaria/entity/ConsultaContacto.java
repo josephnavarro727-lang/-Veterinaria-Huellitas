@@ -24,7 +24,7 @@ public class ConsultaContacto {
     @Column(name = "motivo")
     private String motivo;
 
-    @Column(name = "mensaje", nullable = false, columnDefinition = "TEXT")
+    @Column(name = "mensaje", nullable = false, length = 5000)
     private String mensaje;
 
     @Column(name = "fecha_envio", insertable = false, updatable = false)

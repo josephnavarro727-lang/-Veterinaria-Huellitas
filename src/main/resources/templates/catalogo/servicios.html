@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar servicios | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/catalogo.css}">
+    <script defer th:src="@{/js/catalogo.js}"></script>
+</head>
+<body class="pagina-panel">
+<header th:replace="~{catalogo/fragmentos :: cabecera}"></header>
+<main class="panel-contenedor catalogo">
+    <div class="catalogo-encabezado">
+        <div>
+            <h1>Administrar servicios</h1>
+            <p>Gestiona las tarifas, categorías y disponibilidad de los servicios de la clínica.</p>
+        </div>
+        <a class="catalogo-enlace" th:href="@{/categorias}">Administrar categorías</a>
+    </div>
+
+    <th:block th:replace="~{catalogo/fragmentos :: avisos}"></th:block>
+
+    <div class="catalogo-distribucion">
+        <section class="catalogo-tarjeta" aria-labelledby="servicio-formulario-titulo">
+            <h2 id="servicio-formulario-titulo" th:text="${servicio.id == null ? 'Nuevo servicio' : 'Editar servicio'}">Nuevo servicio</h2>
+            <p class="catalogo-aviso" th:if="${#lists.isEmpty(categorias)}">
+                <a th:href="@{/categorias}">Registra una categoría</a> para poder guardar un servicio.
+            </p>
+            <form class="catalogo-formulario" th:action="@{/admin/servicios/guardar}" th:object="${servicio}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <p class="catalogo-campo-error" role="alert" th:errors="*{id}"></p>
+                <p class="catalogo-campo-error" role="alert" th:errors="*{global}"></p>
+
+                <label for="nombre">Nombre</label>
+                <input type="text" maxlength="255" required th:field="*{nombre}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('nombre') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('nombre') ? 'nombre-error' : null}">
+                <p class="catalogo-campo-error" id="nombre-error" th:errors="*{nombre}"></p>
+
+                <label for="categoriaId">Categoría</label>
+                <select required th:field="*{categoriaId}" th:errorclass="catalogo-invalido"
+                        th:attr="aria-invalid=${#fields.hasErrors('categoriaId') ? 'true' : null},
+                                 aria-describedby=${#fields.hasErrors('categoriaId') ? 'categoria-error' : null}">
+                    <option value="">Selecciona una categoría</option>
+                    <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}"></option>
+                </select>
+                <p class="catalogo-campo-error" id="categoria-error" th:errors="*{categoriaId}"></p>
+
+                <label for="descripcion">Descripción <span>opcional</span></label>
+                <textarea rows="3" maxlength="255" th:field="*{descripcion}" th:errorclass="catalogo-invalido"
+                          th:attr="aria-invalid=${#fields.hasErrors('descripcion') ? 'true' : null},
+                                   aria-describedby=${#fields.hasErrors('descripcion') ? 'descripcion-error' : null}"></textarea>
+                <p class="catalogo-campo-error" id="descripcion-error" th:errors="*{descripcion}"></p>
+
+                <label for="precio">Precio en colones <span>opcional</span></label>
+                <input type="number" min="0" max="9999999999.99" step="0.01" inputmode="decimal"
+                       th:field="*{precio}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('precio') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('precio') ? 'precio-error' : null}">
+                <p class="catalogo-campo-error" id="precio-error" th:errors="*{precio}"></p>
+
+                <label class="catalogo-vigencia">
+                    <input type="checkbox" th:field="*{activo}"> Disponible para agendar citas
+                </label>
+                <p class="catalogo-campo-error" role="alert" th:errors="*{activo}"></p>
+
+                <div class="catalogo-acciones">
+                    <button class="panel-boton" type="submit" th:disabled="${#lists.isEmpty(categorias)}">Guardar servicio</button>
+                    <a class="catalogo-enlace" th:if="${servicio.id != null}" th:href="@{/admin/servicios}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="catalogo-tarjeta">
+            <h2 id="servicios-titulo">Servicios registrados</h2>
+            <p class="catalogo-vacio" th:if="${#lists.isEmpty(servicios)}">Aún no hay servicios registrados.</p>
+            <div class="catalogo-tabla" th:unless="${#lists.isEmpty(servicios)}" tabindex="0"
+                 role="region" aria-labelledby="servicios-titulo">
+                <table class="catalogo-tabla-servicios">
+                    <thead>
+                    <tr>
+                        <th scope="col">Servicio</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col">Precio</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registro : ${servicios}">
+                        <th scope="row" th:text="${registro.nombre}"></th>
+                        <td th:text="${registro.categoria != null ? registro.categoria.nombre : 'Sin categoría'}"></td>
+                        <td class="catalogo-precio" th:text="${registro.precio != null ? '₡' + #numbers.formatDecimal(registro.precio, 1, 'POINT', 2, 'COMMA') : 'Por consultar'}"></td>
+                        <td>
+                            <span class="catalogo-estado" th:classappend="${registro.activo == true ? 'catalogo-estado--activo' : ''}"
+                                  th:text="${registro.activo == true ? 'Activo' : 'Inactivo'}"></span>
+                        </td>
+                        <td>
+                            <div class="catalogo-acciones">
+                                <a class="catalogo-enlace" th:href="@{/admin/servicios/{id}/editar(id=${registro.idServicio})}"
+                                   th:aria-label="|Editar ${registro.nombre}|">Editar</a>
+                                <form th:action="@{/admin/servicios/{id}/eliminar(id=${registro.idServicio})}" method="post"
+                                      th:attr="data-confirmar=|¿Eliminar el servicio «${registro.nombre}»?|">
+                                    <button class="catalogo-eliminar" type="submit" th:aria-label="|Eliminar ${registro.nombre}|">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

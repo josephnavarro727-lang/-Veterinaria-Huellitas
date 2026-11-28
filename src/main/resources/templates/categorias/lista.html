@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorías | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/catalogo.css}">
+    <script defer th:src="@{/js/catalogo.js}"></script>
+</head>
+<body class="pagina-panel">
+<header th:replace="~{catalogo/fragmentos :: cabecera}"></header>
+<main class="panel-contenedor catalogo">
+    <div class="catalogo-encabezado">
+        <div>
+            <h1>Categorías de servicios</h1>
+            <p>Agrupa los servicios de la clínica para encontrarlos en el catálogo.</p>
+        </div>
+        <a class="catalogo-enlace" th:href="@{/admin/servicios}">Administrar servicios</a>
+    </div>
+
+    <th:block th:replace="~{catalogo/fragmentos :: avisos}"></th:block>
+
+    <div class="catalogo-distribucion">
+        <section class="catalogo-tarjeta" aria-labelledby="categoria-formulario-titulo">
+            <h2 id="categoria-formulario-titulo" th:text="${categoria.id == null ? 'Nueva categoría' : 'Editar categoría'}">Nueva categoría</h2>
+            <form class="catalogo-formulario" th:action="@{/categorias/guardar}" th:object="${categoria}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <p class="catalogo-campo-error" role="alert" th:errors="*{id}"></p>
+                <label for="nombre">Nombre</label>
+                <input type="text" placeholder="Ej. Medicina preventiva" maxlength="255" required
+                       th:field="*{nombre}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('nombre') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('nombre') ? 'nombre-error' : null}">
+                <p class="catalogo-campo-error" id="nombre-error" th:errors="*{nombre}"></p>
+                <div class="catalogo-acciones">
+                    <button class="panel-boton" type="submit">Guardar categoría</button>
+                    <a class="catalogo-enlace" th:if="${categoria.id != null}" th:href="@{/categorias}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="catalogo-tarjeta">
+            <h2 id="categorias-titulo">Categorías registradas</h2>
+            <p class="catalogo-vacio" th:if="${#lists.isEmpty(categorias)}">Aún no hay categorías registradas.</p>
+            <div class="catalogo-tabla" th:unless="${#lists.isEmpty(categorias)}" tabindex="0"
+                 role="region" aria-labelledby="categorias-titulo">
+                <table>
+                    <thead>
+                    <tr><th scope="col">ID</th><th scope="col">Nombre</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registro : ${categorias}">
+                        <td th:text="${registro.id}"></td>
+                        <th scope="row" th:text="${registro.nombre}"></th>
+                        <td>
+                            <div class="catalogo-acciones">
+                                <a class="catalogo-enlace" th:href="@{/categorias/{id}/editar(id=${registro.id})}"
+                                   th:aria-label="|Editar ${registro.nombre}|">Editar</a>
+                                <form th:action="@{/categorias/{id}/eliminar(id=${registro.id})}" method="post"
+                                      th:attr="data-confirmar=|¿Eliminar la categoría «${registro.nombre}»?|">
+                                    <button class="catalogo-eliminar" type="submit" th:aria-label="|Eliminar ${registro.nombre}|">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

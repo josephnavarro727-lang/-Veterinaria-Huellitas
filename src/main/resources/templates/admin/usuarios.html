@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios y roles | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}" type="image/x-icon">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/catalogo.css}">
+    <script defer th:src="@{/js/catalogo.js}"></script>
+</head>
+<body class="pagina-panel">
+<header th:replace="~{catalogo/fragmentos :: cabecera}"></header>
+<main class="panel-contenedor catalogo">
+    <div class="catalogo-encabezado">
+        <div>
+            <h1>Usuarios y roles</h1>
+            <p>Crea cuentas internas, asigna roles y controla el acceso del personal de la clínica.</p>
+        </div>
+        <a class="catalogo-enlace" th:href="@{/admin/reportes}">Ver reportes</a>
+    </div>
+
+    <th:block th:replace="~{catalogo/fragmentos :: avisos}"></th:block>
+
+    <div class="catalogo-distribucion">
+        <section class="catalogo-tarjeta" aria-labelledby="usuario-formulario-titulo">
+            <h2 id="usuario-formulario-titulo" th:text="${editarId == null ? 'Nuevo usuario' : 'Editar usuario'}">Nuevo usuario</h2>
+            <form class="catalogo-formulario"
+                  th:action="${editarId == null} ? @{/admin/usuarios/guardar} : @{/admin/usuarios/{id}/actualizar(id=${editarId})}"
+                  th:object="${formulario}" method="post">
+
+                <label for="nombreCompleto">Nombre completo</label>
+                <input type="text" maxlength="100" required th:field="*{nombreCompleto}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('nombreCompleto') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('nombreCompleto') ? 'nombreCompleto-error' : null}">
+                <p class="catalogo-campo-error" id="nombreCompleto-error" th:errors="*{nombreCompleto}"></p>
+
+                <label for="usuario">Nombre de usuario</label>
+                <input type="text" maxlength="50" required autocomplete="off" th:field="*{usuario}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('usuario') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('usuario') ? 'usuario-error' : null}">
+                <p class="catalogo-campo-error" id="usuario-error" th:errors="*{usuario}"></p>
+
+                <label for="correo">Correo electrónico <span>opcional</span></label>
+                <input type="email" maxlength="120" th:field="*{correo}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('correo') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('correo') ? 'correo-error' : null}">
+                <p class="catalogo-campo-error" id="correo-error" th:errors="*{correo}"></p>
+
+                <label for="idRol">Rol</label>
+                <select required th:field="*{idRol}" th:errorclass="catalogo-invalido"
+                        th:attr="aria-invalid=${#fields.hasErrors('idRol') ? 'true' : null},
+                                 aria-describedby=${#fields.hasErrors('idRol') ? 'rol-error' : null}">
+                    <option value="">Selecciona un rol</option>
+                    <option th:each="rol : ${roles}" th:value="${rol.idRol}" th:text="${rol.nombre}"></option>
+                </select>
+                <p class="catalogo-campo-error" id="rol-error" th:errors="*{idRol}"></p>
+
+                <label for="password">
+                    Contraseña
+                    <span th:text="${editarId == null ? 'mínimo 8 caracteres' : 'dejar vacía para conservar la actual'}"></span>
+                </label>
+                <input type="password" maxlength="72" autocomplete="new-password"
+                       th:required="${editarId == null}"
+                       th:field="*{password}" th:errorclass="catalogo-invalido"
+                       th:attr="aria-invalid=${#fields.hasErrors('password') ? 'true' : null},
+                                aria-describedby=${#fields.hasErrors('password') ? 'password-error' : null}">
+                <p class="catalogo-campo-error" id="password-error" th:errors="*{password}"></p>
+
+                <label class="catalogo-vigencia">
+                    <input type="checkbox" th:field="*{activo}"> Cuenta activa para iniciar sesión
+                </label>
+                <p class="catalogo-campo-error" role="alert" th:errors="*{activo}"></p>
+
+                <div class="catalogo-acciones">
+                    <button class="panel-boton" type="submit"
+                            th:text="${editarId == null ? 'Registrar usuario' : 'Guardar cambios'}">Registrar usuario</button>
+                    <a class="catalogo-enlace" th:if="${editarId != null}" th:href="@{/admin/usuarios}">Cancelar</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="catalogo-tarjeta">
+            <h2 id="usuarios-titulo">Usuarios registrados</h2>
+            <form class="catalogo-formulario" method="get" th:action="@{/admin/usuarios}" style="margin-top: 12px;">
+                <label for="buscar">Buscar por nombre, usuario o correo</label>
+                <div class="catalogo-acciones">
+                    <input id="buscar" type="search" name="q" th:value="${q}" maxlength="100"
+                           style="flex: 1; min-width: 180px; margin: 4px 0;">
+                    <button class="panel-boton" type="submit">Buscar</button>
+                    <a class="catalogo-enlace" th:if="${!q.isEmpty()}" th:href="@{/admin/usuarios}">Limpiar</a>
+                </div>
+            </form>
+
+            <p class="catalogo-vacio" th:if="${#lists.isEmpty(usuarios)}"
+               th:text="${q.isEmpty() ? 'Aún no hay usuarios registrados.' : 'No se encontraron usuarios con ese criterio.'}"></p>
+
+            <div class="catalogo-tabla" th:unless="${#lists.isEmpty(usuarios)}" tabindex="0"
+                 role="region" aria-labelledby="usuarios-titulo">
+                <table class="catalogo-tabla-servicios">
+                    <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Usuario</th>
+                        <th scope="col">Rol</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registro : ${usuarios}">
+                        <th scope="row">
+                            <span th:text="${registro.nombreCompleto}"></span>
+                            <small style="display:block;font-weight:400;color:#4d685a"
+                                   th:text="${registro.correo ?: 'Sin correo'}"></small>
+                        </th>
+                        <td th:text="${registro.usuario}"></td>
+                        <td th:text="${registro.rol != null ? registro.rol.nombre : 'Sin rol'}"></td>
+                        <td>
+                            <span class="catalogo-estado"
+                                  th:classappend="${registro.activo == true ? 'catalogo-estado--activo' : ''}"
+                                  th:text="${registro.activo == true ? 'Activo' : 'Inactivo'}"></span>
+                        </td>
+                        <td>
+                            <div class="catalogo-acciones">
+                                <a class="catalogo-enlace"
+                                   th:href="@{/admin/usuarios/{id}/editar(id=${registro.idUsuario})}"
+                                   th:aria-label="|Editar a ${registro.usuario}|">Editar</a>
+                                <form th:action="@{/admin/usuarios/{id}/estado(id=${registro.idUsuario})}" method="post"
+                                      th:attr="data-confirmar=${registro.activo == true} ? |¿Desactivar la cuenta «${registro.usuario}»?| : |¿Activar la cuenta «${registro.usuario}»?|">
+                                    <button type="submit"
+                                            th:class="${registro.activo == true ? 'catalogo-eliminar' : 'catalogo-enlace'}"
+                                            style="background:transparent;border:0;padding:0;cursor:pointer"
+                                            th:text="${registro.activo == true ? 'Desactivar' : 'Activar'}"></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

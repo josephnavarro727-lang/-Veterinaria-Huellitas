@@ -1,8 +1,9 @@
-"""Regresión de interfaz con HTML renderizado por MockMvc; API simulada, sin tocar MySQL.
+"""Regresión de interfaz con HTML renderizado por MockMvc; API simulada, con respuestas simuladas para las API.
 Ejecutar primero: ./mvnw test
 Requiere: python -m pip install playwright; python -m playwright install chromium
 """
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 import json
 import shutil
@@ -17,7 +18,7 @@ conflicto = False
 
 def responder(route):
     global conflicto
-    path = route.request.url.removeprefix(ORIGEN)
+    path = urlsplit(route.request.url).path
     if path.startswith('/api/'):
         if route.request.method == 'POST':
             solicitudes.append((path, route.request.post_data_json, route.request.headers))

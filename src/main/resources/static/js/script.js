@@ -100,8 +100,7 @@ document.addEventListener("DOMContentLoaded", () => {
             heroImagenAlt: "Fachada de Veterinaria Huellitas",
 
             // Confianza
-            confServiciosNumero: "6+",
-            confServicios: "Servicios principales",
+            confServicios: "Servicios disponibles",
             confAtencionTitulo: "Atención",
             confAtencionTexto: "Personalizada",
             confBienestarTitulo: "Bienestar",
@@ -207,91 +206,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Cuéntanos qué necesitas y te orientamos.",
             ctaBoton: "Contactarnos",
 
-            // Servicios page
-            serviciosMini: "Cuidado integral",
+            // Servicios
             serviciosTitulo: "Nuestros servicios",
-            serviciosIntro:
-                "Servicios veterinarios para la salud, higiene y bienestar de tus mascotas.",
-            serviciosAvisoPrecios: "Precios de ejemplo para este proyecto académico; pueden variar según el caso y deben confirmarse antes de publicar.",
+            serviciosIntro: "Servicios veterinarios para la salud, higiene y bienestar de tus mascotas.",
+            serviciosAvisoPrecios: "Tarifas de demostración para el proyecto académico.",
+            serviciosVacios: "En este momento no hay servicios disponibles en el catálogo.",
+            serviciosSinCategoria: "Sin categoría",
+            serviciosConsultarPrecio: "Consultar tarifa",
             verDetalles: "Ver detalles",
-            modalInfoServicio: "Información del servicio",
             modalSolicitarCita: "Solicitar cita",
-            modalTarifaEstimada: "Tarifa de referencia:",
-            modalDuracionEstimada: "Duración estimada:",
-            modalQueIncluye: "¿Qué incluye este servicio?",
-            modalConsultarWhatsapp: "💬 Consultar por WhatsApp",
             botonAgendarDirecto: "Agendar cita",
-
-            // Precios y Categorías de Servicios
-            precioConsulta: "₡15,000",
-            precioVacunacion: "₡18,000",
-            precioBano: "₡14,000",
-            precioPeluqueria: "₡16,000",
-            precioDental: "₡32,000",
-            precioEmergencias: "Desde ₡25,000",
-            precioDesde: "Tarifa",
-            precioIva: "IVA incluido",
-
-            catMedicina: "Medicina Preventiva",
-            catVacunacion: "Inmunización",
-            catHigiene: "Higiene & Estética",
-            catDental: "Cuidado Bucodental",
-            catUrgencias: "Atención urgente",
-
-            // Inclusiones en tarjetas
-            incluyeConsulta1: "Examen clínico integral",
-            incluyeConsulta2: "Control de peso y signos vitales",
-            incluyeConsulta3: "Guía preventiva y nutricional",
-
-            incluyeVacuna1: "Vacuna y cartilla oficial",
-            incluyeVacuna2: "Revisión física previa",
-            incluyeVacuna3: "Recordatorio del esquema",
-
-            incluyeBano1: "Shampoo hipoalergénico medicado",
-            incluyeBano2: "Secado, corte de uñas y oídos",
-            incluyeBano3: "Cepillado y deslanado suave",
-
-            incluyePeluqueria1: "Corte de raza o personalizado",
-            incluyePeluqueria2: "Baño completo previo",
-            incluyePeluqueria3: "Perfilado a tijera y fragancia",
-
-            incluyeDental1: "Profilaxis dental con ultrasonido",
-            incluyeDental2: "Pulido y remoción de sarro",
-            incluyeDental3: "Evaluación de encías",
-
-            incluyeEmergencia1: "Triage y atención prioritaria",
-            incluyeEmergencia2: "Estabilización de signos vitales",
-            incluyeEmergencia3: "Equipo y monitoreo continuo",
-
-            // Filtros de servicios
             filtroTodos: "Todos los servicios",
-            filtroSalud: "Salud y Vacunas",
-            filtroEstetica: "Higiene y Estética",
-            filtroUrgencias: "Emergencias",
-
-            // Tarifario adicional y garantías
-            tarifarioMini: "Tarifas transparentes",
-            tablaPreciosTitulo: "Tarifario y Servicios Adicionales",
-            tablaPreciosSubtitulo: "Conoce nuestras tarifas transparentes para el cuidado integral de tus mascotas en Pérez Zeledón.",
-            adicionalDesparasitacion: "Desparasitación preventiva",
-            adicionalDesparasitacionDesc: "Interna y externa según peso",
-            adicionalUnas: "Corte de uñas clínico",
-            adicionalUnasDesc: "Corte seguro y limado suave",
-            adicionalOidos: "Limpieza profunda de oídos",
-            adicionalOidosDesc: "Antiséptica y preventiva",
-            adicionalCertificado: "Certificado de viaje",
-            adicionalCertificadoDesc: "Constancia médica oficial SENASA",
-            adicionalMicrochip: "Colocación de microchip",
-            adicionalMicrochipDesc: "Identificación y registro",
-            adicionalCuraciones: "Curación y sutura menor",
-            adicionalCuracionesDesc: "Heridas y vendaje estéril",
-
-            garantiaMedicos: "Equipo veterinario",
-            garantiaMedicosDesc: "Consulta al personal sobre su formación y acreditación.",
-            garantiaPagos: "Medios de pago",
-            garantiaPagosDesc: "Consulta los medios de pago disponibles antes de tu visita.",
-            garantiaAmor: "Atención con Cariño",
-            garantiaAmorDesc: "Buscamos que cada mascota reciba un trato tranquilo y cercano.",
 
             // Registro
             registroMini: "REGISTRO DE MASCOTAS",
@@ -506,8 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
             heroImagenAlt: "Huellitas Veterinary Clinic exterior",
 
             // Trust strip
-            confServiciosNumero: "6+",
-            confServicios: "Main services",
+            confServicios: "Available services",
             confAtencionTitulo: "Care",
             confAtencionTexto: "Personalized",
             confBienestarTitulo: "Wellness",
@@ -616,91 +540,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Tell us what you need and we'll guide you.",
             ctaBoton: "Contact us",
 
-            // Services page
-            serviciosMini: "Complete care",
+            // Services
             serviciosTitulo: "Our services",
-            serviciosIntro:
-                "Veterinary services for your pets' health, hygiene and wellbeing.",
-            serviciosAvisoPrecios: "Sample prices for this academic project; actual rates may vary and must be confirmed before publication.",
+            serviciosIntro: "Veterinary services for your pets' health, hygiene and wellbeing.",
+            serviciosAvisoPrecios: "Sample rates for this academic project.",
+            serviciosVacios: "The catalog currently has no available services.",
+            serviciosSinCategoria: "Uncategorized",
+            serviciosConsultarPrecio: "Ask for pricing",
             verDetalles: "View details",
-            modalInfoServicio: "Service information",
             modalSolicitarCita: "Book an appointment",
-            modalTarifaEstimada: "Estimated rate:",
-            modalDuracionEstimada: "Estimated duration:",
-            modalQueIncluye: "What does this service include?",
-            modalConsultarWhatsapp: "💬 Inquire via WhatsApp",
             botonAgendarDirecto: "Book appointment",
-
-            // Prices and Service Categories
-            precioConsulta: "₡15,000 (~$30)",
-            precioVacunacion: "₡18,000 (~$35)",
-            precioBano: "₡14,000 (~$28)",
-            precioPeluqueria: "₡16,000 (~$32)",
-            precioDental: "₡32,000 (~$64)",
-            precioEmergencias: "From ₡25,000 (~$50)",
-            precioDesde: "Rate",
-            precioIva: "Taxes included",
-
-            catMedicina: "Preventive Medicine",
-            catVacunacion: "Immunization",
-            catHigiene: "Hygiene & Grooming",
-            catDental: "Dental Care",
-            catUrgencias: "Urgent care",
-
-            // Card inclusions
-            incluyeConsulta1: "Comprehensive clinical exam",
-            incluyeConsulta2: "Weight & vital signs check",
-            incluyeConsulta3: "Nutrition & wellness guidance",
-
-            incluyeVacuna1: "Vaccine & official health card",
-            incluyeVacuna2: "Pre-vaccination physical exam",
-            incluyeVacuna3: "Booster schedule reminder",
-
-            incluyeBano1: "Medicated hypoallergenic shampoo",
-            incluyeBano2: "Blow dry, nail trim & ears",
-            incluyeBano3: "Gentle brushing & deshedding",
-
-            incluyePeluqueria1: "Breed-specific or custom cut",
-            incluyePeluqueria2: "Full prep bath included",
-            incluyePeluqueria3: "Scissor detailing & fragrance",
-
-            incluyeDental1: "Ultrasonic dental scaling",
-            incluyeDental2: "Polishing & tartar removal",
-            incluyeDental3: "Gum health assessment",
-
-            incluyeEmergencia1: "Immediate triage & priority care",
-            incluyeEmergencia2: "Vital signs stabilization",
-            incluyeEmergencia3: "Dedicated monitoring equipment",
-
-            // Service filters
             filtroTodos: "All services",
-            filtroSalud: "Health & Vaccines",
-            filtroEstetica: "Hygiene & Grooming",
-            filtroUrgencias: "Emergencies",
-
-            // Additional price table & guarantees
-            tarifarioMini: "Transparent pricing",
-            tablaPreciosTitulo: "Price Guide & Additional Services",
-            tablaPreciosSubtitulo: "Discover our transparent pricing for comprehensive pet care in Pérez Zeledón.",
-            adicionalDesparasitacion: "Preventive deworming",
-            adicionalDesparasitacionDesc: "Internal & external based on weight",
-            adicionalUnas: "Clinical nail trimming",
-            adicionalUnasDesc: "Safe clip and smooth filing",
-            adicionalOidos: "Deep ear cleaning",
-            adicionalOidosDesc: "Antiseptic and preventive hygiene",
-            adicionalCertificado: "Travel certificate",
-            adicionalCertificadoDesc: "Official SENASA medical certification",
-            adicionalMicrochip: "Microchip implantation",
-            adicionalMicrochipDesc: "Identification and registration",
-            adicionalCuraciones: "Minor wound treatment & sutures",
-            adicionalCuracionesDesc: "Wound care and sterile dressing",
-
-            garantiaMedicos: "Veterinary care team",
-            garantiaMedicosDesc: "Ask our staff about their training and accreditation.",
-            garantiaPagos: "Payment methods",
-            garantiaPagosDesc: "Please ask which payment methods are available before your visit.",
-            garantiaAmor: "Care With Compassion",
-            garantiaAmorDesc: "We strive to offer every pet a calm and caring experience.",
 
             // Registration
             registroMini: "PET REGISTRATION",
@@ -821,188 +671,6 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
 
-    const serviciosModal = {
-
-        es: {
-
-            consulta: {
-                titulo: "Consulta veterinaria",
-                precio: "₡15,000",
-                duracion: "⏱ 30 – 45 min",
-                texto:
-                    "Incluye valoración general, revisión de peso, piel, ojos, oídos y recomendaciones de cuidado según las necesidades de la mascota.",
-                incluye: [
-                    "Examen clínico exhaustivo de cabeza a cola",
-                    "Control de peso, pulso, temperatura y frecuencia cardíaca",
-                    "Revisión de historial médico y recomendaciones de nutrición",
-                    "Receta médica y plan de cuidado personalizado"
-                ]
-            },
-
-            vacunacion: {
-                titulo: "Vacunación",
-                precio: "₡18,000",
-                duracion: "⏱ 20 – 30 min",
-                texto:
-                    "Aplicamos vacunas básicas y de refuerzo para perros y gatos. También llevamos el control del esquema de vacunación de cada mascota.",
-                incluye: [
-                    "Vacunas certificadas con cadena de frío garantizada",
-                    "Examen físico preliminar para verificar aptitud",
-                    "Registro en cartilla oficial de vacunación",
-                    "Recordatorio automático para próximas dosis"
-                ]
-            },
-
-            bano: {
-                titulo: "Baño y cuidado",
-                precio: "₡14,000",
-                duracion: "⏱ 45 – 60 min",
-                texto:
-                    "Servicio de baño, limpieza, cepillado y cuidado básico para mantener a tu mascota limpia y saludable.",
-                incluye: [
-                    "Agua temperada y shampoo hipoalergénico medicado",
-                    "Limpieza profunda de oídos y glándulas anales (si se precisa)",
-                    "Corte y limado seguro de uñas",
-                    "Secado a mano y cepillado deslanador suave"
-                ]
-            },
-
-            peluqueria: {
-                titulo: "Peluquería",
-                precio: "₡16,000",
-                duracion: "⏱ 60 – 90 min",
-                texto:
-                    "Ofrecemos corte de pelo, cepillado y cuidado estético adaptado al tipo de pelaje y necesidades de cada mascota.",
-                incluye: [
-                    "Corte higiénico y estética por raza o a solicitud del dueño",
-                    "Baño previo relajante con acondicionador para pelaje",
-                    "Perfilado fino con tijera y retoque de patas/rostro",
-                    "Colonia especial para mascotas y accesorio de cortesía"
-                ]
-            },
-
-            dental: {
-                titulo: "Limpieza dental",
-                precio: "₡32,000",
-                duracion: "⏱ 45 – 60 min",
-                texto:
-                    "Revisión y cuidado de la salud dental para ayudar a prevenir acumulación de sarro, mal aliento y otros problemas bucales.",
-                incluye: [
-                    "Ultrasonido veterinario para eliminación de placa y sarro",
-                    "Pulido dental con pasta profiláctica especial",
-                    "Tratamiento antiséptico y protector para encías",
-                    "Recomendaciones para higiene oral en el hogar"
-                ]
-            },
-
-            emergencias: {
-                titulo: "Emergencias",
-                precio: "Desde ₡25,000",
-                duracion: "⏱ Inmediata",
-                texto:
-                    "Atención veterinaria para situaciones que requieren valoración rápida, como heridas, accidentes o síntomas repentinos.",
-                incluye: [
-                    "Triage clínico y atención prioritaria sin espera",
-                    "Estabilización hemodinámica y oxigenoterapia si se precisa",
-                    "Manejo avanzado del dolor y contención de urgencia",
-                    "Monitoreo constante por personal veterinario calificado"
-                ]
-            }
-
-        },
-
-        en: {
-
-            consulta: {
-                titulo: "Veterinary consultation",
-                precio: "₡15,000 (~$30)",
-                duracion: "⏱ 30 – 45 min",
-                texto:
-                    "Includes a general evaluation, weight check, skin, eyes and ears review, plus care recommendations based on your pet's needs.",
-                incluye: [
-                    "Comprehensive nose-to-tail clinical physical exam",
-                    "Weight, pulse, temperature and heart rate check",
-                    "Medical history review and nutrition advice",
-                    "Prescription and personalized follow-up care plan"
-                ]
-            },
-
-            vacunacion: {
-                titulo: "Vaccination",
-                precio: "₡18,000 (~$35)",
-                duracion: "⏱ 20 – 30 min",
-                texto:
-                    "We provide core and booster vaccines for dogs and cats and help keep track of each pet's vaccination schedule.",
-                incluye: [
-                    "Certified vaccines with strict cold chain assurance",
-                    "Pre-vaccination health assessment to ensure wellness",
-                    "Registration in official vaccination certificate",
-                    "Automated booster notifications"
-                ]
-            },
-
-            bano: {
-                titulo: "Bathing and care",
-                precio: "₡14,000 (~$28)",
-                duracion: "⏱ 45 – 60 min",
-                texto:
-                    "Bathing, cleaning, brushing and basic care to help keep your pet clean, comfortable and healthy.",
-                incluye: [
-                    "Warm water bath with hypoallergenic medicated shampoo",
-                    "Deep ear cleaning and gentle gland expression if needed",
-                    "Safe nail trim and smoothing",
-                    "Towel and blow dry with gentle de-shedding brush"
-                ]
-            },
-
-            peluqueria: {
-                titulo: "Grooming",
-                precio: "₡16,000 (~$32)",
-                duracion: "⏱ 60 – 90 min",
-                texto:
-                    "Haircuts, brushing and grooming adapted to your pet's coat type and individual needs.",
-                incluye: [
-                    "Breed-specific or customized aesthetic haircut",
-                    "Relaxing prep bath with conditioning treatment",
-                    "Scissor detailing around face and paws",
-                    "Pet-friendly scent and complimentary bandana"
-                ]
-            },
-
-            dental: {
-                titulo: "Dental cleaning",
-                precio: "₡32,000 (~$64)",
-                duracion: "⏱ 45 – 60 min",
-                texto:
-                    "Dental health review and care to help prevent tartar buildup, bad breath and other oral health problems.",
-                incluye: [
-                    "Ultrasonic scaling to remove plaque and tartar",
-                    "Dental polishing with specialized prophylactic paste",
-                    "Antiseptic gum protection treatment",
-                    "Home oral hygiene advice and follow-up"
-                ]
-            },
-
-            emergencias: {
-                titulo: "Emergency care",
-                precio: "From ₡25,000 (~$50)",
-                duracion: "⏱ Immediate",
-                texto:
-                    "Veterinary attention for situations that require a quick evaluation, including injuries, accidents or sudden symptoms.",
-                incluye: [
-                    "Immediate clinical triage with zero wait time",
-                    "Hemodynamic stabilization and oxygen therapy if required",
-                    "Advanced pain management and emergency care",
-                    "Continuous vitals monitoring by trained medical staff"
-                ]
-            }
-
-        }
-
-    };
-
-
-    let refrescarModalIdioma = null;
     let idiomaActual = "es";
 
 
@@ -1085,10 +753,6 @@ document.addEventListener("DOMContentLoaded", () => {
             "idioma",
             idioma
         );
-
-        if (typeof refrescarModalIdioma === "function") {
-            refrescarModalIdioma();
-        }
 
     }
 
@@ -1335,291 +999,59 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    const modal =
-        document.getElementById(
-            "modalServicio"
-        );
-
-
-    if (modal) {
-
-        let tarjetaModalAbierta = null;
-
-        const titulo =
-            document.getElementById(
-                "modalTitulo"
-            );
-
-        const texto =
-            document.getElementById(
-                "modalTexto"
-            );
-
-        const imagen =
-            document.getElementById(
-                "modalImagen"
-            );
-
-        const icono =
-            document.getElementById(
-                "modalIcono"
-            );
-
-        const cerrar =
-            document.getElementById(
-                "cerrarModal"
-            );
-
-        const modalPrecio =
-            document.getElementById(
-                "modalPrecio"
-            );
-
-        const modalDuracion =
-            document.getElementById(
-                "modalDuracion"
-            );
-
-        const modalIncluye =
-            document.getElementById(
-                "modalIncluye"
-            );
-
-
-        const cerrarModal = () => {
-
-            tarjetaModalAbierta = null;
-
-            modal.classList.remove(
-                "mostrar"
-            );
-
-            modal.setAttribute(
-                "aria-hidden",
-                "true"
-            );
-
-            document.body.classList.remove(
-                "sin-scroll"
-            );
-
-        };
-
-
-        const abrirModal =
-            tarjeta => {
-
-                tarjetaModalAbierta = tarjeta;
-
-                const servicio =
-                    tarjeta.dataset.servicio;
-
-                const datos =
-                    serviciosModal[
-                        idiomaActual
-                        ][servicio];
-
-                const imagenServicio =
-                    tarjeta.dataset.imagen;
-
-                const iconoServicio =
-                    tarjeta.dataset.icono;
-
-
-                if (datos) {
-
-                    titulo.textContent =
-                        datos.titulo;
-
-                    texto.textContent =
-                        datos.texto;
-
-                    if (modalPrecio && datos.precio) {
-                        modalPrecio.textContent = datos.precio;
-                    }
-
-                    if (modalDuracion && datos.duracion) {
-                        modalDuracion.textContent = datos.duracion;
-                    }
-
-                    if (modalIncluye && datos.incluye) {
-                        modalIncluye.innerHTML = datos.incluye
-                            .map(item => `<li><span class="punto-verde">✓</span> <span>${item}</span></li>`)
-                            .join("");
-                    }
-
-                }
-
-
-                if (
-                    imagen &&
-                    imagenServicio
-                ) {
-
-                    imagen.src =
-                        imagenServicio;
-
-                    imagen.alt =
-                        datos
-                            ? datos.titulo
-                            : "";
-
-                    imagen.style.display =
-                        "block";
-
-                }
-
-                if (
-                    icono &&
-                    iconoServicio
-                ) {
-
-                    icono.src =
-                        iconoServicio;
-
-                    icono.alt =
-                        datos
-                            ? datos.titulo
-                            : "";
-
-                    icono.style.display =
-                        "block";
-
-                } else if (icono) {
-
-                    icono.style.display =
-                        "none";
-
-                }
-
-
-                modal.classList.add(
-                    "mostrar"
-                );
-
-                modal.setAttribute(
-                    "aria-hidden",
-                    "false"
-                );
-
-                document.body.classList.add(
-                    "sin-scroll"
-                );
-
-            };
-
-        refrescarModalIdioma = () => {
-            if (tarjetaModalAbierta && modal.classList.contains("mostrar")) {
-                abrirModal(tarjetaModalAbierta);
-            }
-        };
-
-
-        document.querySelectorAll(
-            ".servicio-click"
-        ).forEach(tarjeta => {
-
-            tarjeta.addEventListener(
-                "click",
-                evento => {
-                    if (evento.target.closest(".boton-agendar-tarjeta")) {
-                        return;
-                    }
-                    abrirModal(tarjeta);
-                }
-            );
-
-
-            tarjeta.addEventListener(
-                "keydown",
-                evento => {
-
-                    if (
-                        evento.key === "Enter" ||
-                        evento.key === " "
-                    ) {
-
-                        evento.preventDefault();
-
-                        abrirModal(tarjeta);
-
-                    }
-
-                }
-            );
-
-        });
-
-
-        if (cerrar) {
-
-            cerrar.addEventListener(
-                "click",
-                cerrarModal
-            );
-
-        }
-
-
-        modal.addEventListener(
-            "click",
-            evento => {
-
-                if (
-                    evento.target === modal
-                ) {
-
-                    cerrarModal();
-
-                }
-
-            }
-        );
-
-
-        document.addEventListener(
-            "keydown",
-            evento => {
-
-                if (
-                    evento.key === "Escape" &&
-                    modal.classList.contains(
-                        "mostrar"
-                    )
-                ) {
-
-                    cerrarModal();
-
-                }
-
-            }
-        );
-
-    }
-
-    // Filtros por categoría en la página de servicios
-    const botonesFiltro = document.querySelectorAll(".filtro-btn");
-    if (botonesFiltro.length > 0) {
-        botonesFiltro.forEach(btn => {
-            btn.addEventListener("click", () => {
-                botonesFiltro.forEach(b => {
-                    b.classList.remove("activo");
-                    b.setAttribute("aria-pressed", "false");
+    const catalogo = document.getElementById("catalogo");
+    const modal = document.getElementById("modalServicio");
+    if (catalogo && modal) {
+        const tarjetas = catalogo.querySelectorAll(".servicio-click");
+        const filtros = document.querySelectorAll(".filtro-btn");
+        const modalTitulo = document.getElementById("modalTitulo");
+        const modalCategoria = document.getElementById("modalCategoria");
+        const modalImagen = document.getElementById("modalImagen");
+        const modalTexto = document.getElementById("modalTexto");
+        const modalPrecio = document.getElementById("modalPrecio");
+
+        filtros.forEach(boton => {
+            boton.addEventListener("click", () => {
+                filtros.forEach(filtro => {
+                    const seleccionado = filtro === boton;
+                    filtro.classList.toggle("activo", seleccionado);
+                    filtro.setAttribute("aria-pressed", String(seleccionado));
                 });
-                btn.classList.add("activo");
-                btn.setAttribute("aria-pressed", "true");
-                const filtro = btn.dataset.filtro;
-                document.querySelectorAll(".servicios-completos .tarjeta").forEach(tarjeta => {
-                    if (filtro === "todos" || tarjeta.dataset.categoria === filtro) {
-                        tarjeta.style.display = "";
-                    } else {
-                        tarjeta.style.display = "none";
-                    }
+                tarjetas.forEach(tarjeta => {
+                    tarjeta.hidden = boton.dataset.filtro !== "todos"
+                        && tarjeta.dataset.categoria !== boton.dataset.filtro;
                 });
             });
         });
-    }
 
+        catalogo.addEventListener("click", evento => {
+            const tarjeta = evento.target.closest(".servicio-click");
+            if (!tarjeta || evento.target.closest("a")) return;
+
+            modalTitulo.textContent = tarjeta.querySelector("h2").textContent;
+            modalCategoria.textContent = tarjeta.querySelector(".tarjeta-etiqueta-categoria").textContent;
+            modalImagen.src = tarjeta.querySelector(".tarjeta-imagen").src;
+            modalTexto.textContent = tarjeta.querySelector(".servicio-descripcion")?.textContent ?? "";
+            modalPrecio.textContent = tarjeta.querySelector(".precio-monto").textContent;
+            modal.classList.add("mostrar");
+            modal.showModal();
+            document.body.classList.add("sin-scroll");
+        });
+
+        const cerrarModal = () => {
+            modal.close();
+            modal.classList.remove("mostrar");
+            document.body.classList.remove("sin-scroll");
+        };
+        document.getElementById("cerrarModal").addEventListener("click", cerrarModal);
+        modal.addEventListener("click", evento => {
+            if (evento.target === modal) cerrarModal();
+        });
+        modal.addEventListener("cancel", evento => {
+            evento.preventDefault();
+            cerrarModal();
+        });
+    }
 
 
     // Cada formulario tiene un solo manejador y bloquea envíos mientras espera respuesta.

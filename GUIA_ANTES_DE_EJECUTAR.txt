@@ -1,0 +1,18 @@
+VETERINARIA HUELLITAS CORREGIDA PARA MYSQL
+
+1. NO MODIFIQUES NI BORRES LA BASE EXISTENTE. Haz respaldo antes de SQL.
+2. En Workbench: database/mysql/00 -> 01 -> 02 (opcional) -> 03.
+3. EXTRAE ESTE ZIP EN CARPETA NUEVA; NO SOBREESCRIBAS EL PROYECTO ABIERTO.
+4. IntelliJ: File > Open > carpeta VeterinariaHuellitas > pom.xml.
+5. Maven > Reload All Maven Projects, SIN Offline.
+6. External Libraries: confirma mysql-connector-j.
+7. Run > Edit Configurations: DB_PASSWORD de tu MySQL local; revisa DB_URL.
+8. Ejecuta VeterinariaHuellitasApplication y abre http://localhost:8080.
+9. El ensayo H2 es opcional y no altera MySQL.
+
+CORRECCIONES: se quito starter-security porque el proyecto usa HttpSession propia;
+se dejo solo spring-security-crypto para BCrypt; se instalo mysql-connector-j;
+H2 se deja runtime para el perfil ensayo; se eliminaron target/ y .idea/.
+
+Si falla, manda SOLO las ultimas 35 lineas de la consola y una captura de Maven.
+NO compartas contrasenas.

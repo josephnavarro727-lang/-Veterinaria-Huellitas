@@ -1,0 +1,169 @@
+.catalogo-encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 13px 0 25px;
+}
+
+.catalogo h1,
+.catalogo h2 {
+    color: var(--p-oscuro);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.catalogo h1 { font-size: clamp(27px, 4vw, 34px); }
+.catalogo h2 { font-size: 20px; }
+
+.catalogo-encabezado p,
+.catalogo-vacio {
+    margin: 8px 0 0;
+    color: #4d685a;
+    font-size: 14px;
+}
+
+.catalogo-distribucion {
+    display: grid;
+    grid-template-columns: minmax(245px, 0.7fr) minmax(0, 1.6fr);
+    align-items: start;
+    gap: 22px;
+}
+
+.catalogo-tarjeta {
+    min-width: 0;
+    border: 1px solid var(--p-borde);
+    border-radius: 16px;
+    padding: 22px;
+    background: white;
+    box-shadow: 0 8px 25px rgba(7, 60, 36, 0.04);
+}
+
+.catalogo-formulario { margin-top: 19px; }
+
+.catalogo-formulario label {
+    display: block;
+    color: var(--p-oscuro);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.catalogo-formulario label span {
+    padding-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #4d685a;
+}
+
+.catalogo-formulario input:not([type="checkbox"], [type="hidden"]),
+.catalogo-formulario select,
+.catalogo-formulario textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    margin: 5px 0 14px;
+    border: 1px solid #aebfb4;
+    border-radius: 8px;
+    color: inherit;
+    background: white;
+    font: inherit;
+    font-size: 16px;
+}
+
+.catalogo-formulario textarea { resize: vertical; }
+
+.catalogo :focus-visible,
+.panel-cabecera :focus-visible {
+    outline: 2px solid var(--p-medio);
+    outline-offset: 2px;
+}
+
+.catalogo-formulario label.catalogo-vigencia {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    margin: 0 0 10px;
+}
+
+.catalogo-formulario input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--p-verde);
+}
+
+.catalogo-formulario .catalogo-invalido { border-color: #a12e26; }
+
+.catalogo-formulario .catalogo-campo-error {
+    margin: -6px 0 12px;
+    color: #922723;
+    font-size: 13px;
+}
+
+.catalogo-tabla { overflow: auto; margin-top: 14px; }
+.catalogo-tabla table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.catalogo-tabla-servicios { min-width: 34rem; }
+.catalogo-tabla th, .catalogo-tabla td { padding: 9px 10px; text-align: left; }
+.catalogo-tabla td, .catalogo-tabla tbody th { overflow-wrap: anywhere; }
+.catalogo-tabla tbody tr + tr { border-top: 1px solid var(--p-borde); }
+.catalogo-tabla thead th { color: var(--p-oscuro); background: var(--p-menta); }
+.catalogo-tabla tbody th { min-width: 100px; }
+.catalogo-precio { white-space: nowrap; }
+
+.catalogo-acciones {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.catalogo-enlace, .catalogo-eliminar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--p-verde);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.catalogo-eliminar {
+    color: #922723;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.catalogo .panel-boton { min-height: 40px; font-size: 13px; }
+.catalogo .panel-boton:disabled { opacity: 0.65; cursor: default; }
+
+.catalogo-estado {
+    display: inline-block;
+    border-radius: 16px;
+    padding: 4px 8px;
+    background: #f1f2f4;
+    color: #4c5458;
+    font-size: 12px;
+}
+
+.catalogo-estado--activo { background: var(--p-menta); color: var(--p-oscuro); }
+
+.catalogo-aviso {
+    padding: 10px 13px;
+    margin: 0 0 16px;
+    border-radius: 8px;
+    background: var(--p-menta);
+    color: var(--p-oscuro);
+    font-size: 14px;
+}
+
+.catalogo-tarjeta .catalogo-aviso { margin-top: 13px; }
+.catalogo-aviso--error { color: #922723; background: #fff0ee; }
+
+@media (max-width: 820px) {
+    .catalogo-distribucion { grid-template-columns: minmax(0, 1fr); }
+    .catalogo-tarjeta { padding: 17px; }
+}
