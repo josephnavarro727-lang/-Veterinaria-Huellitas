@@ -1,0 +1,240 @@
+.agenda-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 12px 0 24px;
+}
+
+.agenda-encabezado h1 {
+    margin: 0;
+    color: var(--p-oscuro);
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.2;
+}
+
+.agenda-encabezado p {
+    margin: 7px 0 0;
+    color: #52675b;
+}
+
+.agenda-encabezado .panel-boton {
+    text-decoration: none;
+}
+
+.agenda-tarjeta {
+    background: #fff;
+    border: 1px solid var(--p-borde);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(7, 60, 36, .04);
+}
+
+.agenda-vacia {
+    padding: 10px 22px;
+}
+
+.agenda-tabla {
+    overflow: hidden;
+}
+
+.agenda-tabla table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .9rem;
+}
+
+.agenda-tabla th,
+.agenda-tabla td {
+    padding: 13px 15px;
+    vertical-align: top;
+}
+
+.agenda-tabla th {
+    background: var(--p-menta);
+    color: var(--p-oscuro);
+    white-space: nowrap;
+}
+
+.agenda-tabla td {
+    border-top: 1px solid var(--p-borde);
+    overflow-wrap: anywhere;
+}
+
+.agenda-tabla small {
+    display: block;
+    color: #52675b;
+}
+
+.agenda-estado {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #4a4a4a;
+    background: #f0f0f0;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.agenda-estado[data-estado="Pendiente"] {
+    color: #74491b;
+    background: #fff4dc;
+}
+
+.agenda-estado[data-estado="Atendida"] {
+    color: var(--p-oscuro);
+    background: var(--p-menta);
+}
+
+.agenda-acciones {
+    display: grid;
+    gap: 7px;
+    justify-items: start;
+}
+
+.agenda-enlace {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--p-verde);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.agenda-enlace-peligro {
+    color: #a32121;
+}
+
+.agenda-filtros {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.5fr) minmax(130px, .8fr) minmax(140px, .8fr) auto;
+    gap: 14px;
+    align-items: end;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+}
+
+.agenda-formulario {
+    max-width: 640px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: clamp(18px, 4vw, 30px);
+}
+
+.agenda-campo {
+    display: grid;
+    gap: 5px;
+}
+
+.agenda-campo-ancho {
+    grid-column: 1 / -1;
+}
+
+.agenda-campo label {
+    font-weight: 700;
+}
+
+.agenda-campo input,
+.agenda-campo select {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #a9c0b2;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--p-tinta);
+    font: inherit;
+}
+
+.agenda-pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.agenda-pie button:disabled {
+    opacity: .65;
+    cursor: default;
+}
+
+.agenda-mensaje {
+    max-width: 640px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: var(--p-oscuro);
+    background: var(--p-menta);
+}
+
+.agenda-error {
+    color: #812020;
+    background: #fdeaea;
+}
+
+.agenda :focus-visible {
+    outline: 2px solid var(--p-medio);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .agenda-filtros {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .agenda-tabla {
+        border: 0;
+        box-shadow: none;
+        overflow: visible;
+        background: transparent;
+    }
+
+    .agenda-tabla table,
+    .agenda-tabla tbody {
+        display: block;
+    }
+
+    .agenda-tabla thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .agenda-tabla tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px 10px;
+        padding: 15px;
+        margin-bottom: 12px;
+        border: 1px solid var(--p-borde);
+        border-radius: 14px;
+        background: #fff;
+    }
+
+    .agenda-tabla td {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+
+    .agenda-tabla td::before {
+        content: attr(data-campo);
+        display: block;
+        margin-bottom: 3px;
+        color: #52675b;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+}
+
+@media (max-width: 480px) {
+    .agenda-formulario {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

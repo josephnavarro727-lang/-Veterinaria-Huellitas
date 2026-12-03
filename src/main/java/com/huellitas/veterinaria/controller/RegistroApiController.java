@@ -1,5 +1,6 @@
 package com.huellitas.veterinaria.controller;
 
+import com.huellitas.veterinaria.config.Acceso;
 import com.huellitas.veterinaria.entity.Mascota;
 import com.huellitas.veterinaria.entity.Propietario;
 import com.huellitas.veterinaria.repository.MascotaRepository;
@@ -8,7 +9,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,12 +27,12 @@ public class RegistroApiController {
 
     @PostMapping("/registrar")
     @Transactional
-    public ResponseEntity<?> registrar(@Valid @RequestBody RegistroRequest datos, Authentication usuario) {
+    public ResponseEntity<?> registrar(@Valid @RequestBody RegistroRequest datos,
+                                       @SessionAttribute(name = "rol", required = false) Acceso rol) {
         var dueno = datos.propietario();
         var animal = datos.mascota();
         var existente = propietarios.findByCedula(dueno.cedula().trim());
-        boolean personal = usuario != null && usuario.isAuthenticated() && usuario.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_RECEPCIONISTA"));
+        boolean personal = rol != null && rol.puedeGestionarRecepcion();
         if (existente.isPresent() && !personal) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "No se pudo completar el registro. Si ya estás registrado, contacta con Recepción para agregar una mascota.");

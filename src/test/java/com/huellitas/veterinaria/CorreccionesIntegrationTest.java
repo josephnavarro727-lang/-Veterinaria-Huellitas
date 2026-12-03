@@ -1,5 +1,8 @@
 package com.huellitas.veterinaria;
 
+import com.huellitas.veterinaria.config.Acceso;
+import com.huellitas.veterinaria.config.RequiereSesion;
+import com.huellitas.veterinaria.config.SesionConfig;
 import com.huellitas.veterinaria.entity.*;
 import com.huellitas.veterinaria.repository.*;
 import org.junit.jupiter.api.*;
@@ -13,14 +16,14 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.web.bind.annotation.*;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 import static org.assertj.core.api.Assertions.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -35,6 +38,7 @@ class CorreccionesIntegrationTest {
     @Autowired PropietarioRepository propietarios;
     @Autowired MascotaRepository mascotas;
     @Autowired ServicioRepository servicios;
+    @Autowired CategoriaRepository categorias;
     @Autowired CitaRepository citas;
     @Autowired ConsultaContactoRepository contactos;
     @Autowired PasswordEncoder encoder;
@@ -52,14 +56,17 @@ class CorreccionesIntegrationTest {
     // Endpoints disponibles únicamente durante estas pruebas; no se incluyen en la aplicación.
     @RestController
     static class RutasDePrueba {
+        @RequiereSesion(Acceso.ADMIN)
         @GetMapping("/admin/solo-test") String admin() { return "ok"; }
+        @RequiereSesion({Acceso.ADMIN, Acceso.RECEPCIONISTA})
         @GetMapping("/recepcion/solo-test") String recepcion() { return "ok"; }
+        @RequiereSesion({Acceso.ADMIN, Acceso.VETERINARIO})
         @GetMapping("/veterinario/solo-test") String veterinario() { return "ok"; }
     }
 
     @BeforeEach
     void datos() {
-        citas.deleteAll(); contactos.deleteAll(); mascotas.deleteAll(); propietarios.deleteAll(); usuarios.deleteAll(); roles.deleteAll(); servicios.deleteAll();
+        citas.deleteAll(); contactos.deleteAll(); mascotas.deleteAll(); propietarios.deleteAll(); usuarios.deleteAll(); roles.deleteAll(); servicios.deleteAll(); categorias.deleteAll();
         clave = UUID.randomUUID().toString();
         admin = cuenta("admin_prueba", "Administrador");
         recepcion = cuenta("recepcion_prueba", "Recepcionista");
@@ -94,9 +101,46 @@ class CorreccionesIntegrationTest {
                 """.formatted(mascota.getIdMascota(), servicio.getIdServicio(), vetId, fecha, hora, duracion);
     }
     int reservar(Integer vetId, String fecha, String hora, int duracion) throws Exception {
-        return mvc.perform(post("/api/citas").with(user(recepcion.getUsuario()).roles("RECEPCIONISTA")).with(csrf())
+        return mvc.perform(post("/api/citas").with(usuario(recepcion.getUsuario(), "RECEPCIONISTA")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(cita(vetId,fecha,hora,duracion)))
                 .andReturn().getResponse().getStatus();
+    }
+
+    private RequestPostProcessor usuario(String nombre, String rol) {
+        return request -> {
+            var sesion = request.getSession(true);
+            sesion.setAttribute("usuario", nombre);
+            sesion.setAttribute("rol", Acceso.valueOf(rol));
+            return request;
+        };
+    }
+
+    private RequestPostProcessor csrf() {
+        return request -> {
+            var sesion = request.getSession(true);
+            String token = (String) sesion.getAttribute(SesionConfig.ATRIBUTO_CSRF);
+            if (token == null) {
+                token = UUID.randomUUID().toString();
+                sesion.setAttribute(SesionConfig.ATRIBUTO_CSRF, token);
+            }
+            request.addHeader("X-CSRF-TOKEN", token);
+            return request;
+        };
+    }
+
+    private MockHttpSession formularioLogin() throws Exception {
+        return (MockHttpSession) mvc.perform(get("/login")).andExpect(status().isOk())
+                .andReturn().getRequest().getSession(false);
+    }
+
+    private MockHttpServletRequestBuilder login(String nombre) throws Exception {
+        return login(nombre, formularioLogin());
+    }
+
+    private MockHttpServletRequestBuilder login(String nombre, MockHttpSession sesion) {
+        String token = (String) sesion.getAttribute(SesionConfig.ATRIBUTO_CSRF);
+        return post("/login").session(sesion).param("_csrf", token)
+                .param("username", nombre).param("password", clave);
     }
 
     @Test void registroPublicoCreaUnaMascotaYPropietario() throws Exception {
@@ -115,14 +159,14 @@ class CorreccionesIntegrationTest {
         assertThat(dueno.getTelefono()).isEqualTo("88880000");
     }
     @Test void recepcionAgregaMascotaSinSobrescribirPropietario() throws Exception {
-        mvc.perform(post("/api/registrar").with(user("recepcion").roles("RECEPCIONISTA")).with(csrf())
+        mvc.perform(post("/api/registrar").with(usuario("recepcion", "RECEPCIONISTA")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(registro("PRUEBA-EXISTENTE")))
                 .andExpect(status().isOk());
         assertThat(propietarios.count()).isEqualTo(1); assertThat(mascotas.count()).isEqualTo(2);
         assertThat(propietarios.findByCedula("PRUEBA-EXISTENTE").orElseThrow().getNombre()).isEqualTo("Persona original");
     }
     @Test void veterinarioNoModificaRegistrosExistentes() throws Exception {
-        mvc.perform(post("/api/registrar").with(user("vet").roles("VETERINARIO")).with(csrf())
+        mvc.perform(post("/api/registrar").with(usuario("vet", "VETERINARIO")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(registro("PRUEBA-EXISTENTE")))
                 .andExpect(status().isConflict());
         assertThat(mascotas.count()).isEqualTo(1);
@@ -138,21 +182,22 @@ class CorreccionesIntegrationTest {
     }
     @Test void csrfProtegeTodosLosFormularios() throws Exception {
         for (String ruta : List.of("/api/registrar","/api/contacto","/api/citas")) {
-            mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            mvc.perform(post(ruta).with(usuario(admin.getUsuario(), "ADMIN"))
+                            .contentType(MediaType.APPLICATION_JSON).content("{}"))
                     .andExpect(status().isForbidden()).andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
         }
     }
     @Test void consultaDeMascotasYVeterinariosRequierePersonalAutorizado() throws Exception {
         for (String ruta : List.of("/api/mascotas/PRUEBA-EXISTENTE", "/api/veterinarios")) {
             mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
-            mvc.perform(get(ruta).with(user("vet").roles("VETERINARIO"))).andExpect(status().isForbidden());
-            mvc.perform(get(ruta).with(user("recepcion").roles("RECEPCIONISTA"))).andExpect(status().isOk());
-            mvc.perform(get(ruta).with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
+            mvc.perform(get(ruta).with(usuario("vet", "VETERINARIO"))).andExpect(status().isForbidden());
+            mvc.perform(get(ruta).with(usuario("recepcion", "RECEPCIONISTA"))).andExpect(status().isOk());
+            mvc.perform(get(ruta).with(usuario("admin", "ADMIN"))).andExpect(status().isOk());
         }
     }
     @Test void catalogoNoExponeHashYExcluyeVeterinariosInactivos() throws Exception {
         vet2.setActivo(false); usuarios.save(vet2);
-        mvc.perform(get("/api/veterinarios").with(user("recepcion").roles("RECEPCIONISTA")))
+        mvc.perform(get("/api/veterinarios").with(usuario("recepcion", "RECEPCIONISTA")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.veterinarios.length()").value(1))
                 .andExpect(jsonPath("$.veterinarios[0].id_veterinario").value(vet.getIdUsuario()))
                 .andExpect(jsonPath("$..passwordHash").doesNotExist());
@@ -168,7 +213,7 @@ class CorreccionesIntegrationTest {
     @Test void citaNoAceptaCambioDeEstadoOIdDesdeCliente() throws Exception {
         String datos = cita(vet.getIdUsuario(),"2030-01-02","09:00",30).trim();
         datos = datos.substring(0,datos.length()-1) + ",\"estado\":\"Atendida\",\"idCita\":999}";
-        mvc.perform(post("/api/citas").with(user("admin").roles("ADMIN")).with(csrf())
+        mvc.perform(post("/api/citas").with(usuario("admin", "ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(datos)).andExpect(status().isOk());
         var guardada = citas.findAll().get(0);
         assertThat(guardada.getEstado()).isEqualTo("Pendiente"); assertThat(guardada.getIdCita()).isNotEqualTo(999);
@@ -176,7 +221,7 @@ class CorreccionesIntegrationTest {
     @Test void citasRechazanAnonimosYVeterinarios() throws Exception {
         String datos = cita(vet.getIdUsuario(),"2030-01-02","09:00",30);
         mvc.perform(post("/api/citas").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(datos)).andExpect(status().isUnauthorized());
-        mvc.perform(post("/api/citas").with(user("vet").roles("VETERINARIO")).with(csrf())
+        mvc.perform(post("/api/citas").with(usuario("vet", "VETERINARIO")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(datos)).andExpect(status().isForbidden());
         assertThat(citas.count()).isZero();
     }
@@ -184,14 +229,14 @@ class CorreccionesIntegrationTest {
         assertThat(reservar(vet.getIdUsuario(),"2029-12-31","09:00",30)).isEqualTo(400);
         assertThat(reservar(vet.getIdUsuario(),"2030-01-02","09:00",0)).isEqualTo(400);
         assertThat(reservar(vet.getIdUsuario(),"2030-01-02","09:00",1441)).isEqualTo(400);
-        mvc.perform(post("/api/citas").with(user("admin").roles("ADMIN")).with(csrf())
+        mvc.perform(post("/api/citas").with(usuario("admin", "ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(cita(vet.getIdUsuario(),"2030-01-02","09:00",30).replace("Chequeo"," ")))
                 .andExpect(status().isBadRequest());
         assertThat(citas.count()).isZero();
     }
     @Test void citaRechazaMascotaInexistenteServicioInactivoYRolIncorrecto() throws Exception {
         assertThat(reservar(admin.getIdUsuario(),"2030-01-02","09:00",30)).isEqualTo(400);
-        mvc.perform(post("/api/citas").with(user("admin").roles("ADMIN")).with(csrf())
+        mvc.perform(post("/api/citas").with(usuario("admin", "ADMIN")).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(cita(vet.getIdUsuario(),"2030-01-02","09:00",30)
                         .replace("\"id_mascota\":"+mascota.getIdMascota(),"\"id_mascota\":99999")))
                 .andExpect(status().isBadRequest());
@@ -238,20 +283,28 @@ class CorreccionesIntegrationTest {
     }
     @Test void loginFuncionaParaLosTresRoles() throws Exception {
         for (Usuario u : List.of(admin,recepcion,vet)) {
-            mvc.perform(formLogin().user(u.getUsuario()).password(clave)).andExpect(status().isFound())
+            MockHttpSession sesion = formularioLogin();
+            String idAnterior = sesion.getId();
+            mvc.perform(login(u.getUsuario(), sesion)).andExpect(status().isFound())
                     .andExpect(redirectedUrl("/panel"));
+            assertThat(sesion.getId()).isNotEqualTo(idAnterior);
+            assertThat(sesion.getAttribute("usuario")).isEqualTo(u.getUsuario());
+            assertThat(sesion.getAttribute("usuarioId")).isEqualTo(u.getIdUsuario());
+            assertThat(sesion.getAttribute("rol")).isEqualTo(Acceso.desdeNombre(u.getRol().getNombre()));
         }
     }
     @Test void mismaClaveValidaDejaDeFuncionarAlDesactivarCuenta() throws Exception {
-        mvc.perform(formLogin().user(vet.getUsuario()).password(clave)).andExpect(redirectedUrl("/panel"));
+        mvc.perform(login(vet.getUsuario())).andExpect(redirectedUrl("/panel"));
         vet.setActivo(false); usuarios.save(vet);
-        mvc.perform(formLogin().user(vet.getUsuario()).password(clave)).andExpect(redirectedUrl("/login?error"));
+        mvc.perform(login(vet.getUsuario())).andExpect(redirectedUrl("/login?error"));
     }
     @Test void logoutInvalidaSesionYPanelRequiereNuevoLogin() throws Exception {
-        MockHttpSession sesion = (MockHttpSession)mvc.perform(formLogin().user(admin.getUsuario()).password(clave))
+        MockHttpSession sesion = (MockHttpSession)mvc.perform(login(admin.getUsuario()))
                 .andReturn().getRequest().getSession(false);
         mvc.perform(get("/panel").session(sesion)).andExpect(status().isOk());
-        mvc.perform(post("/logout").session(sesion).with(csrf())).andExpect(redirectedUrl("/login?logout"));
+        String token = (String) sesion.getAttribute(SesionConfig.ATRIBUTO_CSRF);
+        mvc.perform(post("/logout").session(sesion).param("_csrf", token))
+                .andExpect(redirectedUrl("/login?logout"));
         assertThat(sesion.isInvalid()).isTrue();
         mvc.perform(get("/panel")).andExpect(status().isFound()).andExpect(redirectedUrl("/login"));
     }
@@ -260,7 +313,7 @@ class CorreccionesIntegrationTest {
             for (String area : List.of("admin","recepcion","veterinario")) {
                 boolean permitido = rol.equals("ADMIN") || rol.equals("RECEPCIONISTA") && area.equals("recepcion")
                         || rol.equals("VETERINARIO") && area.equals("veterinario");
-                mvc.perform(get("/"+area+"/solo-test").with(user("persona").roles(rol)))
+                mvc.perform(get("/"+area+"/solo-test").with(usuario("persona", rol)))
                         .andExpect(permitido ? status().isOk() : status().isForbidden());
             }
         }
@@ -274,19 +327,76 @@ class CorreccionesIntegrationTest {
                 assertThat(html.split("src=\"/js/script.js\"",-1)).hasSize(2);
                 assertThat(html).contains("name=\"_csrf\" content=\"").doesNotContain("th:content");
             }
+            if (ruta.equals("/login")) assertThat(html).contains("type=\"hidden\" name=\"_csrf\"");
             if (ruta.equals("/citas")) assertThat(html).doesNotContain("id=\"formCita\"");
             Files.writeString(carpeta.resolve(ruta.equals("/")?"index.html":ruta.substring(1)+".html"),html);
         }
-        String internas = mvc.perform(get("/citas").with(user("recepcion").roles("RECEPCIONISTA")))
+        String internas = mvc.perform(get("/citas").with(usuario("recepcion", "RECEPCIONISTA")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(internas).contains("id=\"formCita\"","id=\"veterinarioCita\"","id=\"duracionCita\"","id=\"motivoCita\"");
         Files.writeString(carpeta.resolve("citas-personal.html"),internas);
     }
     @Test void panelSoloMuestraTarjetasDelRolActual() throws Exception {
-        String html = mvc.perform(get("/panel").with(user("vet").roles("VETERINARIO")))
+        String html = mvc.perform(get("/panel").with(usuario("vet", "VETERINARIO")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(html).contains("Panel veterinario").doesNotContain("Panel de administración","Panel de recepción","Registrar mascota");
+        assertThat(html).contains("Mis citas", "href=\"/veterinario/citas\"")
+                .doesNotContain("Administrar servicios", "Propietarios", "Registrar mascota");
     }
+    @Test void catalogoPermiteReasignarUnServicioYProtegeSuCategoria() throws Exception {
+        var personal = usuario(admin.getUsuario(), "ADMIN");
+        for (String nombre : List.of("Prevención", "Higiene")) {
+            mvc.perform(post("/categorias/guardar").with(personal).with(csrf()).param("nombre", nombre))
+                    .andExpect(redirectedUrl("/categorias"));
+        }
+        var primera = categorias.findByNombreIgnoreCase("Prevención").orElseThrow();
+        var segunda = categorias.findByNombreIgnoreCase("Higiene").orElseThrow();
+        mvc.perform(post("/admin/servicios/guardar").with(personal).with(csrf())
+                        .param("nombre", "Control de prueba").param("precio", "2500.50")
+                        .param("activo", "true").param("categoriaId", primera.getId().toString()))
+                .andExpect(redirectedUrl("/admin/servicios"));
+        var nuevo = servicios.findAll().stream().filter(s -> "Control de prueba".equals(s.getNombre()))
+                .findFirst().orElseThrow();
+        mvc.perform(get("/admin/servicios/" + nuevo.getIdServicio() + "/editar").with(personal))
+                .andExpect(status().isOk());
+        mvc.perform(post("/admin/servicios/guardar").with(personal).with(csrf())
+                        .param("id", nuevo.getIdServicio().toString()).param("nombre", nuevo.getNombre())
+                        .param("precio", "2600.00").param("activo", "true").param("categoriaId", segunda.getId().toString()))
+                .andExpect(redirectedUrl("/admin/servicios"));
+        assertThat(servicios.findByIdServicio(nuevo.getIdServicio()).orElseThrow().getCategoria().getId()).isEqualTo(segunda.getId());
+
+        String eliminarCategoria = "/categorias/" + segunda.getId() + "/eliminar";
+        mvc.perform(post(eliminarCategoria).with(personal).with(csrf())).andExpect(redirectedUrl("/categorias"));
+        assertThat(categorias.existsById(segunda.getId())).isTrue();
+        mvc.perform(post("/admin/servicios/" + nuevo.getIdServicio() + "/eliminar").with(personal).with(csrf()))
+                .andExpect(redirectedUrl("/admin/servicios"));
+        mvc.perform(post(eliminarCategoria).with(personal).with(csrf())).andExpect(redirectedUrl("/categorias"));
+        assertThat(categorias.existsById(segunda.getId())).isFalse();
+    }
+
+    @Test void soloAdministracionGestionaElCatalogo() throws Exception {
+        for (String ruta : List.of("/categorias", "/admin/servicios")) {
+            mvc.perform(get(ruta)).andExpect(redirectedUrl("/login"));
+            mvc.perform(get(ruta).with(usuario(recepcion.getUsuario(), "RECEPCIONISTA")))
+                    .andExpect(status().isForbidden());
+            mvc.perform(post(ruta + "/guardar").with(usuario(vet.getUsuario(), "VETERINARIO")).with(csrf()))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test void recepcionEncuentraMascotasPorCedulaYConservaElResponsable() throws Exception {
+        var personal = usuario(recepcion.getUsuario(), "RECEPCIONISTA");
+        var responsable = propietarios.findByCedula("PRUEBA-EXISTENTE").orElseThrow();
+        mvc.perform(post("/mascotas/guardar").with(personal).with(csrf()).param("nombre","Pelusa")
+                        .param("tipo","Gato").param("idPropietario", responsable.getIdPropietario().toString()))
+                .andExpect(redirectedUrl("/mascotas"));
+        String html = mvc.perform(get("/mascotas").param("q","PRUEBA-EXISTENTE").with(personal))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).contains("Pelusa", "Luna");
+        mvc.perform(post("/propietarios/" + responsable.getIdPropietario() + "/eliminar").with(personal).with(csrf()))
+                .andExpect(redirectedUrl("/propietarios"));
+        assertThat(propietarios.existsById(responsable.getIdPropietario())).isTrue();
+    }
+
     @Test void contactoSeGuardaYRechazaCorreoInvalido() throws Exception {
         String datos = "{\"nombre\":\"Persona\",\"correo\":\"persona@example.com\",\"mensaje\":\"Consulta\"}";
         mvc.perform(post("/api/contacto").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(datos)).andExpect(status().isOk());

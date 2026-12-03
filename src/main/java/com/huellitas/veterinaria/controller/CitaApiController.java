@@ -1,4 +1,7 @@
 package com.huellitas.veterinaria.controller;
+
+import com.huellitas.veterinaria.config.Acceso;
+import com.huellitas.veterinaria.config.RequiereSesion;
 import com.huellitas.veterinaria.dto.CitaRequest;
 import com.huellitas.veterinaria.service.CitaService;
 import jakarta.validation.Valid;
@@ -7,6 +10,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/citas")
+@RequiereSesion({Acceso.ADMIN, Acceso.RECEPCIONISTA})
 public class CitaApiController {
     private final CitaService citas;
     public CitaApiController(CitaService citas) { this.citas = citas; }

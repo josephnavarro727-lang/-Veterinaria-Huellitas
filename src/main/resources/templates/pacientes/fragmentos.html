@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="panel-cabecera" th:fragment="cabecera">
+    <a class="panel-marca" th:href="@{/}">
+        <span class="panel-marca-logo"><img th:src="@{/Huellitas.png}" alt=""></span>
+        <span><strong>Veterinaria Huellitas</strong><small>Sistema de gestión veterinaria</small></span>
+    </a>
+    <div class="panel-cabecera-acciones">
+        <a class="panel-enlace-header" th:href="@{/panel}">Mi panel</a>
+        <form class="panel-logout" th:action="@{/logout}" method="post">
+            <button class="panel-boton panel-boton--salir" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</header>
+<nav class="pacientes-nav" aria-label="Administración de propietarios y mascotas" th:fragment="menu(seccion)">
+    <a th:href="@{/propietarios}" th:attr="aria-current=${seccion == 'propietarios' ? 'page' : null}">Propietarios</a>
+    <a th:href="@{/mascotas}" th:attr="aria-current=${seccion == 'mascotas' ? 'page' : null}">Mascotas</a>
+</nav>
+<div th:fragment="avisos">
+    <p class="pacientes-aviso" th:if="${mensaje}" th:text="${mensaje}" role="status"></p>
+    <p class="pacientes-aviso pacientes-error" th:if="${error}" th:text="${error}" role="alert"></p>
+</div>
+</body>
+</html>

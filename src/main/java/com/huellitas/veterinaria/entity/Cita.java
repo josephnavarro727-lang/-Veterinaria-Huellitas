@@ -1,6 +1,7 @@
 package com.huellitas.veterinaria.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDate;
@@ -28,6 +29,21 @@ public class Cita {
     @Column(name = "id_veterinario")
     private Integer idVeterinario;
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_mascota", insertable = false, updatable = false)
+    private Mascota mascota;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_servicio", insertable = false, updatable = false)
+    private Servicio servicio;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_veterinario", insertable = false, updatable = false)
+    private Usuario veterinario;
+
     @JsonProperty("duracion_minutos")
     @Column(name = "duracion_minutos", nullable = false)
     private Integer duracionMinutos = 30;
@@ -42,6 +58,9 @@ public class Cita {
     public void setDuracionMinutos(Integer valor) { this.duracionMinutos = valor; }
     public String getMotivoConsulta() { return motivoConsulta; }
     public void setMotivoConsulta(String valor) { this.motivoConsulta = valor; }
+    public Mascota getMascota() { return mascota; }
+    public Servicio getServicio() { return servicio; }
+    public Usuario getVeterinario() { return veterinario; }
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
@@ -52,7 +71,7 @@ public class Cita {
     @Column(name = "estado")
     private String estado = "Pendiente";
 
-    @Column(name = "observaciones")
+    @Column(name = "observaciones", length = 5000)
     private String observaciones;
 
     @Column(name = "fecha_registro", insertable = false, updatable = false)

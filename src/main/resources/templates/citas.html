@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta name="_csrf" th:content="${_csrf.token}">
@@ -90,8 +90,8 @@
                 Contacto
             </a>
 
-            <a href="/login" class="boton-login" sec:authorize="isAnonymous()" data-i18n="menuLogin">Iniciar sesión</a>
-            <a href="/panel" class="boton-login" sec:authorize="isAuthenticated()" data-i18n="menuPanel">Mi panel</a>
+            <a href="/login" class="boton-login" th:unless="${sesionActiva}" data-i18n="menuLogin">Iniciar sesión</a>
+            <a href="/panel" class="boton-login" th:if="${sesionActiva}" data-i18n="menuPanel">Mi panel</a>
 
             <div class="selector-idioma">
 
@@ -130,14 +130,14 @@
       <div class="citas-hero-imagen"><img src="/mascotas-servicios.png" alt="Perro y gato juntos" loading="eager"></div>
     </section>
 
-    <div class="citas-acceso" sec:authorize="!hasAnyRole('ADMIN','RECEPCIONISTA')">
+    <div class="citas-acceso" th:unless="${puedeGestionarRecepcion}">
       <span class="citas-acceso-icono" aria-hidden="true">🔐</span>
       <h2 data-i18n="citasAccesoTitulo">Agenda de uso interno</h2>
       <p data-i18n="citasAcceso">Las citas se programan con el personal de Recepción. Inicia sesión con una cuenta autorizada o contacta con la clínica.</p>
       <div class="citas-botones"><a href="/login" class="citas-boton citas-boton--primario" data-i18n="menuLogin">Iniciar sesión</a><a href="/contacto" class="citas-boton citas-boton--secundario" data-i18n="menuContacto">Contacto</a></div>
     </div>
 
-    <div class="citas-distribucion" sec:authorize="hasAnyRole('ADMIN','RECEPCIONISTA')">
+    <div class="citas-distribucion" th:if="${puedeGestionarRecepcion}">
       <section class="citas-panel" aria-labelledby="citas-formulario-titulo">
         <div class="citas-panel-encabezado"><span class="citas-eyebrow" data-i18n="citasFormularioMini">FORMULARIO DE CITAS</span><h2 id="citas-formulario-titulo" data-i18n="citasFormularioTitulo">Programa una atención</h2><p data-i18n="citasFormularioDescripcion">Completa los datos para guardar la cita en el sistema.</p></div>
         <form id="formCita" method="post" th:action="@{/api/citas}" class="citas-formulario">

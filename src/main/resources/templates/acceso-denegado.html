@@ -45,7 +45,7 @@
 <div class="tarjeta">
     <h1>Acceso denegado</h1>
 
-    <p>
+    <p th:text="${detalle ?: 'Tu rol no tiene acceso a esta sección.'}">
         No tienes permisos para ingresar
         a esta sección del sistema.
     </p>

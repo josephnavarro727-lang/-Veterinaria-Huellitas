@@ -1,6 +1,8 @@
 package com.huellitas.veterinaria.controller;
 
-import com.huellitas.veterinaria.entity.Mascota;
+import com.huellitas.veterinaria.config.Acceso;
+import com.huellitas.veterinaria.config.RequiereSesion;
+
 import com.huellitas.veterinaria.entity.Propietario;
 import com.huellitas.veterinaria.repository.MascotaRepository;
 import com.huellitas.veterinaria.repository.PropietarioRepository;
@@ -13,6 +15,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
+@RequiereSesion({Acceso.ADMIN, Acceso.RECEPCIONISTA})
 public class MascotaApiController {
 
     private final MascotaRepository mascotaRepository;

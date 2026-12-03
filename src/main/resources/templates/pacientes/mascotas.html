@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mascotas | Veterinaria Huellitas</title>
+    <link rel="icon" th:href="@{/HuellitasIcono.ico}">
+    <link rel="stylesheet" th:href="@{/panel-modern.css}">
+    <link rel="stylesheet" th:href="@{/pacientes.css}">
+</head>
+<body class="pagina-panel">
+<header th:replace="~{pacientes/fragmentos :: cabecera}"></header>
+<main class="panel-contenedor pacientes">
+    <nav th:replace="~{pacientes/fragmentos :: menu('mascotas')}"></nav>
+    <h1>Mascotas</h1>
+    <div th:replace="~{pacientes/fragmentos :: avisos}"></div>
+    <div class="pacientes-distribucion">
+        <section class="pacientes-tarjeta" aria-labelledby="titulo-formulario">
+            <h2 id="titulo-formulario" th:text="${editarId == null ? 'Registrar mascota' : 'Editar mascota'}"></h2>
+            <p th:if="${#lists.isEmpty(propietarios)}">
+                <a th:href="@{/propietarios}">Registra primero al propietario.</a>
+            </p>
+            <form class="pacientes-formulario"
+                  th:action="${editarId == null} ? @{/mascotas/guardar} : @{/mascotas/{id}/actualizar(id=${editarId})}"
+                  th:object="${formulario}" method="post">
+                <div>
+                    <label for="idPropietario">Propietario</label>
+                    <select th:field="*{idPropietario}" required>
+                        <option value="">Selecciona al propietario</option>
+                        <option th:each="propietario : ${propietarios}" th:value="${propietario.idPropietario}"
+                                th:text="|${propietario.nombre} (${propietario.cedula})|"></option>
+                    </select>
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('idPropietario')}" th:errors="*{idPropietario}"></p>
+                </div>
+                <div>
+                    <label for="nombre">Nombre</label>
+                    <input type="text" th:field="*{nombre}" maxlength="100" required>
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p>
+                </div>
+                <div>
+                    <label for="tipo">Tipo de mascota</label>
+                    <input type="text" th:field="*{tipo}" maxlength="50" placeholder="Por ejemplo, perro o gato" required>
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></p>
+                </div>
+                <div>
+                    <label for="raza">Raza <span>(opcional)</span></label>
+                    <input type="text" th:field="*{raza}" maxlength="100">
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('raza')}" th:errors="*{raza}"></p>
+                </div>
+                <div>
+                    <label for="edad">Edad en años <span>(opcional)</span></label>
+                    <input type="number" th:field="*{edad}" min="0">
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('edad')}" th:errors="*{edad}"></p>
+                </div>
+                <div>
+                    <label for="observaciones">Observaciones <span>(opcional)</span></label>
+                    <textarea th:field="*{observaciones}" maxlength="5000" rows="3"></textarea>
+                    <p class="pacientes-error" th:if="${#fields.hasErrors('observaciones')}" th:errors="*{observaciones}"></p>
+                </div>
+                <div class="pacientes-acciones">
+                    <button type="submit" class="pacientes-boton" th:disabled="${#lists.isEmpty(propietarios)}"
+                            th:text="${editarId == null ? 'Registrar' : 'Guardar cambios'}"></button>
+                    <a th:if="${editarId != null}" th:href="@{/mascotas}">Cancelar edición</a>
+                </div>
+            </form>
+        </section>
+        <section class="pacientes-tarjeta" aria-labelledby="titulo-listado">
+            <h2 id="titulo-listado" th:text="${filtro == null ? 'Mascotas registradas' : 'Mascotas de ' + filtro.nombre}"></h2>
+            <p th:if="${filtro != null}"><a th:href="@{/mascotas}">Ver todas las mascotas</a></p>
+            <form class="pacientes-busqueda" method="get" th:action="@{/mascotas}">
+                <label for="buscar">Buscar por mascota, propietario o cédula</label>
+                <input th:if="${filtro != null}" type="hidden" name="propietarioId" th:value="${filtro.idPropietario}">
+                <div class="pacientes-acciones">
+                    <input id="buscar" type="search" name="q" th:value="${q}" maxlength="100">
+                    <button class="pacientes-boton" type="submit">Buscar</button>
+                    <a th:if="${!q.isEmpty()}" th:href="@{/mascotas(propietarioId=${filtro?.idPropietario})}">Limpiar</a>
+                </div>
+            </form>
+            <p th:if="${#lists.isEmpty(mascotas)}"
+               th:text="${q.isEmpty() ? 'Todavía no hay mascotas registradas en este listado.' : 'No se encontraron mascotas.'}"></p>
+            <div class="pacientes-tabla" th:unless="${#lists.isEmpty(mascotas)}">
+                <table>
+                    <thead>
+                    <tr><th scope="col">Nombre</th><th scope="col">Tipo</th><th scope="col">Raza</th><th scope="col">Edad</th><th scope="col">Propietario</th><th scope="col">Acciones</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="mascota : ${mascotas}">
+                        <th scope="row" th:text="${mascota.nombre}"></th>
+                        <td th:text="${mascota.tipo}"></td>
+                        <td th:text="${mascota.raza ?: '—'}"></td>
+                        <td th:text="${mascota.edad ?: '—'}"></td>
+                        <td th:text="${mascota.propietario.nombre}"></td>
+                        <td>
+                            <div class="pacientes-acciones">
+                                <a th:href="@{/mascotas/{id}/editar(id=${mascota.idMascota})}"
+                                   th:aria-label="|Editar a ${mascota.nombre}|">Editar</a>
+                                <form method="post" th:action="@{/mascotas/{id}/eliminar(id=${mascota.idMascota})}">
+                                    <button type="submit" class="pacientes-eliminar"
+                                            th:aria-label="|Eliminar a ${mascota.nombre}|">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,15 +30,13 @@
 
         <section class="panel-hero" aria-labelledby="panel-titulo">
             <div class="panel-hero-texto">
-                <span class="panel-etiqueta"><span class="panel-luz" aria-hidden="true"></span> SESIÓN ACTIVA</span>
+                <span class="panel-etiqueta"><span class="panel-luz" aria-hidden="true"></span> <span th:text="${#arrays.contains(@environment.activeProfiles, 'ensayo') ? 'ENSAYO LOCAL · DATOS TEMPORALES' : 'SESIÓN ACTIVA'}">SESIÓN ACTIVA</span></span>
                 <h1 id="panel-titulo">¡Bienvenido a Huellitas!</h1>
                 <p class="panel-hero-subtitulo">Desde aquí puedes acceder a las opciones disponibles según tu función en la veterinaria.</p>
                 <div class="panel-identidad">
                     <div class="panel-avatar" aria-hidden="true">👤</div>
-                    <div><small>Sesión iniciada como</small><strong sec:authentication="name">usuario</strong></div>
-                    <span class="panel-rol" sec:authorize="hasRole('ADMIN')">Administrador</span>
-                    <span class="panel-rol" sec:authorize="hasRole('RECEPCIONISTA')">Recepcionista</span>
-                    <span class="panel-rol" sec:authorize="hasRole('VETERINARIO')">Veterinario</span>
+                    <div><small>Sesión iniciada como</small><strong th:text="${session.usuario}">usuario</strong></div>
+                    <span class="panel-rol" th:text="${session.nombreRol}">Rol</span>
                 </div>
             </div>
             <div class="panel-hero-visual" aria-hidden="true">
@@ -56,31 +54,61 @@
 
         <div class="panel-distribucion">
           <div class="panel-principal">
-            <section sec:authorize="hasRole('ADMIN')" aria-labelledby="admin-titulo">
-                <div class="panel-titulo-seccion"><div><span class="panel-sobretitulo">ÁREAS DEL SISTEMA</span><h2 id="admin-titulo">Panel de administración</h2><p>Opciones de control y gestión para el administrador.</p></div><span class="panel-chip">Administrador</span></div>
+            <section th:if="${puedeGestionarCatalogo}" aria-labelledby="admin-titulo">
+                <div class="panel-titulo-seccion"><h2 id="admin-titulo">Administración y catálogo</h2></div>
                 <div class="panel-modulos">
-                    <article class="panel-modulo"><span class="panel-modulo-icono">👥</span><div><h3>Usuarios y roles</h3><p>Crear cuentas, asignar permisos y gestionar accesos.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
-                    <article class="panel-modulo"><span class="panel-modulo-icono">🐶</span><div><h3>Propietarios y mascotas</h3><p>Consultar, editar y administrar los registros.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
-                    <article class="panel-modulo"><span class="panel-modulo-icono">🗓️</span><div><h3>Control de citas</h3><p>Consultar y supervisar la agenda de la clínica.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
+                    <a class="panel-modulo" th:href="@{/categorias}">
+                        <span class="panel-modulo-icono" aria-hidden="true">🗂️</span>
+                        <h3>Categorías</h3>
+                        <p>Organiza los servicios por tipo de atención.</p>
+                    </a>
+                    <a class="panel-modulo" th:href="@{/admin/servicios}">
+                        <span class="panel-modulo-icono" aria-hidden="true">🩺</span>
+                        <h3>Administrar servicios</h3>
+                        <p>Actualiza los servicios y sus tarifas.</p>
+                    </a>
+                    <a class="panel-modulo" th:href="@{/admin/usuarios}">
+                        <span class="panel-modulo-icono" aria-hidden="true">🛡️</span>
+                        <h3>Usuarios y roles</h3>
+                        <p>Crea, actualiza, activa o desactiva cuentas del personal.</p>
+                    </a>
+                    <a class="panel-modulo" th:href="@{/admin/reportes}">
+                        <span class="panel-modulo-icono" aria-hidden="true">📊</span>
+                        <h3>Reportes de citas</h3>
+                        <p>Consulta totales por estado, servicio, veterinario y mensajes.</p>
+                    </a>
                 </div>
             </section>
-            <section sec:authorize="hasRole('RECEPCIONISTA')" aria-labelledby="recepcion-titulo">
-                <div class="panel-titulo-seccion"><div><span class="panel-sobretitulo">ÁREAS DEL SISTEMA</span><h2 id="recepcion-titulo">Panel de recepción</h2><p>Organiza los registros y ayuda a coordinar las citas.</p></div><span class="panel-chip">Recepción</span></div>
+            <section th:if="${puedeGestionarRecepcion}" aria-labelledby="recepcion-titulo">
+                <div class="panel-titulo-seccion"><h2 id="recepcion-titulo">Recepción</h2></div>
                 <div class="panel-modulos">
-                    <article class="panel-modulo"><span class="panel-modulo-icono">👥</span><div><h3>Propietarios</h3><p>Consultar y actualizar los datos de los responsables.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
-                    <article class="panel-modulo"><span class="panel-modulo-icono">🐕</span><div><h3>Mascotas</h3><p>Consultar y administrar mascotas registradas.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
-                    <article class="panel-modulo"><span class="panel-modulo-icono">🗓️</span><div><h3>Agenda de citas</h3><p>Ver todas las citas, sus horarios y estados.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
+                    <a class="panel-modulo" th:href="@{/propietarios}">
+                        <span class="panel-modulo-icono" aria-hidden="true">👥</span>
+                        <h3>Propietarios</h3>
+                        <p>Consulta y actualiza los datos de los responsables.</p>
+                    </a>
+                    <a class="panel-modulo" th:href="@{/mascotas}">
+                        <span class="panel-modulo-icono" aria-hidden="true">🐕</span>
+                        <h3>Mascotas</h3>
+                        <p>Consulta y administra los pacientes registrados.</p>
+                    </a>
+                    <a class="panel-modulo" th:href="@{/agenda}">
+                        <span class="panel-modulo-icono" aria-hidden="true">🗓️</span>
+                        <h3>Agenda de citas</h3>
+                        <p>Consulta, reprograma o cancela las citas de la clínica.</p>
+                    </a>
                 </div>
             </section>
-            <section sec:authorize="hasRole('VETERINARIO')" aria-labelledby="veterinario-titulo">
-                <div class="panel-titulo-seccion"><div><span class="panel-sobretitulo">ÁREAS DEL SISTEMA</span><h2 id="veterinario-titulo">Panel veterinario</h2><p>Secciones para organizar la atención de tus pacientes.</p></div><span class="panel-chip">Veterinario</span></div>
+            <section th:if="${esVeterinario}" aria-labelledby="veterinario-titulo">
+                <div class="panel-titulo-seccion"><h2 id="veterinario-titulo">Atención veterinaria</h2></div>
                 <div class="panel-modulos">
-                    <article class="panel-modulo"><span class="panel-modulo-icono">🗓️</span><div><h3>Mis citas</h3><p>Consultar las citas que tienes asignadas.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
-                    <article class="panel-modulo"><span class="panel-modulo-icono">🩺</span><div><h3>Atenciones</h3><p>Registrar diagnósticos y tratamientos realizados.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
-                    <article class="panel-modulo"><span class="panel-modulo-icono">📋</span><div><h3>Historial de pacientes</h3><p>Revisar información clínica de las mascotas.</p></div><span class="panel-modulo-estado">En desarrollo</span></article>
+                    <a class="panel-modulo" th:href="@{/veterinario/citas}">
+                        <span class="panel-modulo-icono" aria-hidden="true">🗓️</span>
+                        <h3>Mis citas</h3>
+                        <p>Consulta tus citas asignadas y márcalas como atendidas.</p>
+                    </a>
                 </div>
             </section>
-            <div class="panel-nota"><span aria-hidden="true">💡</span><p><strong>¿Qué significa «En desarrollo»?</strong> El acceso por roles ya funciona, pero esas funciones todavía se están programando. Las acciones que aparecen a la derecha sí llevan a páginas existentes.</p></div>
           </div>
           <aside class="panel-lateral" aria-labelledby="accesos-titulo">
             <section class="panel-lateral-card">
@@ -88,8 +116,8 @@
                 <h2 id="accesos-titulo">Accesos rápidos</h2>
                 <p>Entra directamente a las páginas que ya están disponibles.</p>
                 <div class="panel-enlaces-rapidos">
-                    <a href="/registro" sec:authorize="hasAnyRole('ADMIN','RECEPCIONISTA')"><span class="panel-enlace-icono">🐾</span><span><strong>Registrar mascota</strong><small>Nuevo registro</small></span><b aria-hidden="true">↗</b></a>
-                    <a href="/citas" sec:authorize="hasAnyRole('ADMIN','RECEPCIONISTA')"><span class="panel-enlace-icono">📆</span><span><strong>Agendar cita</strong><small>Programar una atención</small></span><b aria-hidden="true">↗</b></a>
+                    <a href="/registro" th:if="${puedeGestionarRecepcion}"><span class="panel-enlace-icono">🐾</span><span><strong>Registrar mascota</strong><small>Nuevo registro</small></span><b aria-hidden="true">↗</b></a>
+                    <a href="/citas" th:if="${puedeGestionarRecepcion}"><span class="panel-enlace-icono">📆</span><span><strong>Agendar cita</strong><small>Programar una atención</small></span><b aria-hidden="true">↗</b></a>
                     <a href="/servicios"><span class="panel-enlace-icono">🩺</span><span><strong>Ver servicios</strong><small>Tratamientos y tarifas</small></span><b aria-hidden="true">↗</b></a>
                     <a href="/"><span class="panel-enlace-icono">🏠</span><span><strong>Página principal</strong><small>Volver al sitio público</small></span><b aria-hidden="true">↗</b></a>
                 </div>

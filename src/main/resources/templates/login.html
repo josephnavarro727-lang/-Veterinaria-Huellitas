@@ -82,6 +82,12 @@
             margin-bottom: 10px;
         }
 
+        .accesos-ensayo { padding: 12px 16px; background: #edf6f2; border-radius: 10px; color: #174536; margin-top: 16px; font-size: .9rem; }
+        .accesos-ensayo summary { cursor: pointer; font-weight: 700; }
+        .accesos-ensayo ul { padding-left: 18px; }
+        .accesos-ensayo li { margin-bottom: .35em; }
+        .accesos-ensayo p { margin-bottom: 0; }
+
         .subtitulo {
             color: #666;
             text-align: center;
@@ -227,6 +233,16 @@
             </button>
 
         </form>
+
+        <details class="accesos-ensayo" th:if="${#arrays.contains(@environment.activeProfiles, 'ensayo')}">
+            <summary>Accesos para el ensayo local</summary>
+            <ul>
+                <li>Administración · <code>admin_demo</code></li>
+                <li>Recepción · <code>recepcion_demo</code></li>
+                <li>Veterinaria · <code>veterinaria_demo1</code></li>
+            </ul>
+            <p>La contraseña inicial de ensayo es <code>EnsayoHuellitas</code>. Los datos de práctica se reinician al cerrar el programa.</p>
+        </details>
 
         <div class="volver">
             <a th:href="@{/}">

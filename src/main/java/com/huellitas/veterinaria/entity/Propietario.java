@@ -12,16 +12,16 @@ public class Propietario {
     @Column(name = "id_propietario")
     private Integer idPropietario;
 
-    @Column(name = "nombre", nullable = false)
+    @Column(name = "nombre", nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "cedula", nullable = false, unique = true)
+    @Column(name = "cedula", nullable = false, unique = true, length = 30)
     private String cedula;
 
-    @Column(name = "telefono")
+    @Column(name = "telefono", length = 20)
     private String telefono;
 
-    @Column(name = "correo")
+    @Column(name = "correo", length = 100)
     private String correo;
 
     @Column(name = "fecha_registro", insertable = false, updatable = false)
